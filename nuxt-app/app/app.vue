@@ -1,5 +1,5 @@
 <template>
-  <div class="h-screen w-screen overflow-hidden">
+  <div class="min-h-screen bg-gray-100 p-8">
     <NuxtRouteAnnouncer />
     <InventorySystem />
   </div>

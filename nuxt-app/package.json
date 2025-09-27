@@ -10,19 +10,10 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
-    "@prisma/client": "^6.16.2",
-    "@types/bcryptjs": "^2.4.6",
-    "@types/jsonwebtoken": "^9.0.10",
-    "bcryptjs": "^3.0.2",
-    "cors": "^2.8.5",
-    "express": "^5.1.0",
-    "jsonwebtoken": "^9.0.2",
     "lucide-vue-next": "^0.544.0",
     "nuxt": "^4.1.2",
-    "prisma": "^6.16.2",
     "vue": "^3.5.21",
-    "vue-router": "^4.5.1",
-    "zod": "^4.1.11"
+    "vue-router": "^4.5.1"
   },
   "devDependencies": {
     "@nuxtjs/tailwindcss": "^6.14.0"
