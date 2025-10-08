@@ -1,13 +1,13 @@
 <template>
-  <div class="min-h-screen bg-gray-50">
+  <div class="min-h-screen">
     <!-- Authentication Check -->
     <div v-if="!isAuthenticated" class="flex items-center justify-center min-h-screen">
-      <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-md mx-4">
+      <div class="bg-white/90 backdrop-blur-sm p-8 rounded-xl shadow-lg w-full max-w-md mx-4">
         <div class="text-center mb-6">
-          <div class="w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Package class="w-8 h-8 text-white" />
+          <div class="w-32 h-32 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg border-2 border-purple-200 overflow-hidden">
+            <img src="/images/logo.png" alt="DRIP FIT CO. Logo" class="w-24 h-24 rounded-full object-cover" />
           </div>
-          <h2 class="text-2xl font-bold text-gray-900">StyleStock</h2>
+          <h2 class="text-4xl font-bold text-gray-900" style="font-family: 'Creepster', cursive; color: #000000; text-shadow: 3px 3px 6px rgba(0,0,0,0.4);">DRIP FIT CO.</h2>
           <p class="text-gray-600 mt-2">Inventory Management System</p>
         </div>
 
@@ -81,15 +81,15 @@
       </div>
 
       <!-- Header -->
-      <header class="bg-white border-b border-gray-200 px-6 py-4">
+      <header class="bg-gray-900/90 backdrop-blur-sm border-b border-gray-700/50 px-6 py-4">
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-4">
-            <div class="w-8 h-8 bg-purple-600 rounded-lg flex items-center justify-center">
-              <Package class="w-5 h-5 text-white" />
+            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center overflow-hidden border-2 border-purple-200 shadow-sm">
+              <img src="/images/logo.png" alt="DRIP FIT CO. Logo" class="w-12 h-12 rounded-full object-cover" />
             </div>
             <div>
-              <h1 class="text-xl font-semibold text-gray-900">StyleStock</h1>
-              <p class="text-sm text-gray-500">Inventory Management</p>
+              <h1 class="text-3xl font-semibold text-gray-100" style="font-family: 'Creepster', cursive; color: #ffffff; text-shadow: 3px 3px 6px rgba(0,0,0,0.4);">DRIP FIT CO.</h1>
+              <p class="text-sm text-gray-300">Inventory Management</p>
             </div>
           </div>
           <div class="flex items-center space-x-4">
@@ -100,7 +100,7 @@
                 @keyup.enter="handleSearch"
                 type="text"
                 placeholder="Search inventory..."
-                class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                class="pl-10 pr-4 py-2 border border-gray-600 rounded-lg bg-gray-800 text-gray-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
               />
             </div>
             <button
@@ -134,7 +134,7 @@
             <div class="relative user-menu-container">
               <button
                 @click="showUserMenu = !showUserMenu"
-                class="flex items-center space-x-2 bg-white border border-gray-200 rounded-lg px-3 py-2 hover:bg-gray-50 hover:border-gray-300 transition-colors"
+                class="flex items-center space-x-2 bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 hover:bg-gray-700 hover:border-gray-500 transition-colors text-gray-100"
               >
                 <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
                   <span class="text-sm font-medium text-purple-700">
@@ -150,18 +150,18 @@
               <!-- User Dropdown Menu -->
               <div
                 v-if="showUserMenu"
-                class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50"
+                class="absolute right-0 mt-2 w-48 bg-gray-800 rounded-lg shadow-lg border border-gray-600 py-1 z-50"
                 @click.stop
               >
-                <div class="px-4 py-2 border-b border-gray-100">
-                  <p class="text-sm font-medium text-gray-900">{{ user?.name || 'User' }}</p>
-                  <p class="text-xs text-gray-500">{{ user?.email }}</p>
-                  <p class="text-xs text-purple-600 capitalize">{{ user?.role || 'user' }}</p>
+                <div class="px-4 py-2 border-b border-gray-600">
+                  <p class="text-sm font-medium text-gray-100">{{ user?.name || 'User' }}</p>
+                  <p class="text-xs text-gray-400">{{ user?.email }}</p>
+                  <p class="text-xs text-purple-400 capitalize">{{ user?.role || 'user' }}</p>
                 </div>
                 <button
                   @click="handleLogout"
                   :disabled="isLoggingOut"
-                  class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  class="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <svg v-if="isLoggingOut" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
@@ -179,20 +179,20 @@
 
         <div class="flex">
           <!-- Sidebar -->
-          <aside class="w-64 bg-white border-r border-gray-200 min-h-screen">
+            <aside class="w-64 bg-gray-900/90 backdrop-blur-sm border-r border-gray-700/50 min-h-screen">
             <nav class="p-4 space-y-2">
               <button
                 @click="selectedCategory = 'All Items'; handleCategoryChange()"
                 :class="[
                   'w-full text-left px-3 py-2 rounded-lg flex items-center space-x-3 transition-colors',
                   selectedCategory === 'All Items'
-                    ? 'bg-purple-100 text-purple-700'
-                    : 'text-gray-600 hover:bg-gray-100'
+                    ? 'bg-purple-900 text-purple-300'
+                    : 'text-gray-300 hover:bg-gray-700'
                 ]"
               >
                 <Package class="w-5 h-5" />
                 <span>All Items</span>
-                <span class="ml-auto text-sm bg-gray-200 text-gray-600 px-2 py-1 rounded-full">
+                <span class="ml-auto text-sm bg-gray-700 text-gray-300 px-2 py-1 rounded-full">
                   {{ totalItems }}
                 </span>
               </button>
@@ -203,13 +203,13 @@
                 :class="[
                   'w-full text-left px-3 py-2 rounded-lg flex items-center space-x-3 transition-colors group',
                   selectedCategory === category.name
-                    ? 'bg-purple-100 text-purple-700'
-                    : 'text-gray-600 hover:bg-gray-100'
+                    ? 'bg-purple-900 text-purple-300'
+                    : 'text-gray-300 hover:bg-gray-700'
                 ]"
               >
                 <Package class="w-5 h-5" />
                 <span>{{ category.name }}</span>
-                <span class="ml-auto text-sm bg-gray-200 text-gray-600 px-2 py-1 rounded-full">
+                <span class="ml-auto text-sm bg-gray-700 text-gray-300 px-2 py-1 rounded-full">
                   {{ category._count?.items || 0 }}
                 </span>
               </button>
@@ -220,8 +220,8 @@
         <main class="flex-1 p-6">
           <!-- Loading State -->
           <div v-if="isLoading" class="flex items-center justify-center py-12">
-            <Loader2 class="w-8 h-8 animate-spin text-purple-600" />
-            <span class="ml-2 text-gray-600">Loading...</span>
+            <Loader2 class="w-8 h-8 animate-spin text-purple-400" />
+            <span class="ml-2 text-gray-300">Loading...</span>
           </div>
 
           <!-- Error State -->
@@ -242,15 +242,15 @@
               <div
                 v-for="stat in stats"
                 :key="stat.title"
-                class="bg-white p-6 rounded-xl border border-gray-200"
+                class="bg-gray-900/90 backdrop-blur-sm p-6 rounded-xl border border-gray-700/50"
               >
                 <div class="flex items-center justify-between">
                   <div>
-                    <p class="text-sm font-medium text-gray-600">{{ stat.title }}</p>
-                    <p class="text-2xl font-bold text-gray-900 mt-1">{{ stat.value }}</p>
+                    <p class="text-sm font-medium text-gray-300">{{ stat.title }}</p>
+                    <p class="text-2xl font-bold text-gray-100 mt-1">{{ stat.value }}</p>
                     <p :class="[
                       'text-sm mt-1',
-                      stat.change.startsWith('+') ? 'text-green-600' : 'text-red-600'
+                      stat.change.startsWith('+') ? 'text-green-400' : 'text-red-400'
                     ]">
                       {{ stat.change }}
                     </p>
@@ -266,15 +266,15 @@
             </div>
 
             <!-- Inventory Grid -->
-            <div class="bg-white rounded-xl border border-gray-200">
-              <div class="p-6 border-b border-gray-200">
+            <div class="bg-gray-900/90 backdrop-blur-sm rounded-xl border border-gray-700/50">
+              <div class="p-6 border-b border-gray-700">
                 <div class="flex items-center justify-between">
-                  <h2 class="text-lg font-semibold text-gray-900">Inventory Items</h2>
+                  <h2 class="text-lg font-semibold text-gray-100">Inventory Items</h2>
                   <div class="flex items-center space-x-4">
                     <select
                       v-model="sortBy"
                       @change="handleSortChange"
-                      class="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                      class="border border-gray-600 rounded-lg px-3 py-2 text-sm bg-gray-800 text-gray-100"
                     >
                       <option value="createdAt">Sort by Date</option>
                       <option value="name">Sort by Name</option>
@@ -290,7 +290,7 @@
                   v-for="item in filteredItems"
                   :key="item.id"
                   @click="openItemDetail(item)"
-                  class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
+                  class="border border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer bg-gray-800/50"
                 >
                   <div class="aspect-square bg-gray-100 rounded-lg mb-4 overflow-hidden">
                     <img
@@ -299,10 +299,10 @@
                       class="w-full h-full object-cover"
                     />
                   </div>
-                  <h3 class="font-medium text-gray-900 mb-1">{{ item.name }}</h3>
-                  <p class="text-sm text-gray-500 mb-2">{{ item.category?.name || 'No Category' }}</p>
+                  <h3 class="font-medium text-gray-100 mb-1">{{ item.name }}</h3>
+                  <p class="text-sm text-gray-400 mb-2">{{ item.category?.name || 'No Category' }}</p>
                   <div class="flex items-center justify-between">
-                    <span class="text-lg font-bold text-gray-900">{{ formatCurrency(item.sellingPrice) }}</span>
+                    <span class="text-lg font-bold text-gray-100">{{ formatCurrency(item.sellingPrice) }}</span>
                     <span :class="[
                       'px-2 py-1 rounded-full text-xs font-medium',
                       getStockStatusColor(item)
@@ -310,29 +310,29 @@
                       {{ getStockStatus(item) }}
                     </span>
                   </div>
-                  <p class="text-xs text-gray-500 mt-1">SKU: {{ item.sku }}</p>
+                  <p class="text-xs text-gray-400 mt-1">SKU: {{ item.sku }}</p>
                 </div>
               </div>
 
               <!-- Pagination -->
-              <div v-if="totalPages > 1" class="p-6 border-t border-gray-200">
+              <div v-if="totalPages > 1" class="p-6 border-t border-gray-700">
                 <div class="flex items-center justify-between">
-                  <div class="text-sm text-gray-600">
+                  <div class="text-sm text-gray-300">
                     Showing {{ ((currentPage - 1) * itemsPerPage) + 1 }} to {{ Math.min(currentPage * itemsPerPage, totalItems) }} of {{ totalItems }} items
                   </div>
                   <div class="flex items-center space-x-2">
                     <button
                       @click="handlePageChange(currentPage - 1)"
                       :disabled="currentPage === 1"
-                      class="px-3 py-2 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="px-3 py-2 border border-gray-600 rounded-lg bg-gray-800 text-gray-100 hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Previous
                     </button>
-                    <span class="px-3 py-2">{{ currentPage }} / {{ totalPages }}</span>
+                    <span class="px-3 py-2 text-gray-100">{{ currentPage }} / {{ totalPages }}</span>
                     <button
                       @click="handlePageChange(currentPage + 1)"
                       :disabled="currentPage === totalPages"
-                      class="px-3 py-2 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="px-3 py-2 border border-gray-600 rounded-lg bg-gray-800 text-gray-100 hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Next
                     </button>
@@ -352,11 +352,11 @@
       @click="showAddModal = false"
     >
       <div
-        class="bg-white rounded-xl p-6 w-full max-w-md mx-4"
+        class="bg-white/90 backdrop-blur-sm rounded-xl p-6 w-full max-w-md mx-4"
         @click.stop
       >
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-900">Add New Item</h3>
+          <h3 class="text-lg font-semibold text-gray-100">Add New Item</h3>
           <button
             @click="showAddModal = false; error = ''"
             class="text-gray-400 hover:text-gray-600"
@@ -555,11 +555,11 @@
       @click="selectedItem = null"
     >
       <div
-        class="bg-white rounded-xl p-6 w-full max-w-lg mx-4"
+        class="bg-gray-900/90 backdrop-blur-sm rounded-xl p-6 w-full max-w-lg mx-4"
         @click.stop
       >
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-900">{{ selectedItem.name }}</h3>
+          <h3 class="text-lg font-semibold text-gray-100">{{ selectedItem.name }}</h3>
           <div class="flex items-center space-x-2">
             <button
               v-if="canManageItems"
@@ -655,11 +655,11 @@
       @click="showEditModal = false"
     >
       <div
-        class="bg-white rounded-xl p-6 w-full max-w-md mx-4"
+        class="bg-gray-900/90 backdrop-blur-sm rounded-xl p-6 w-full max-w-md mx-4"
         @click.stop
       >
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-900">Edit Item</h3>
+          <h3 class="text-lg font-semibold text-gray-100">Edit Item</h3>
           <button
             @click="showEditModal = false"
             class="text-gray-400 hover:text-gray-600"
@@ -853,11 +853,11 @@
       @click="showAddCategoryModal = false"
     >
       <div
-        class="bg-white rounded-xl p-6 w-full max-w-md mx-4"
+        class="bg-gray-900/90 backdrop-blur-sm rounded-xl p-6 w-full max-w-md mx-4"
         @click.stop
       >
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-900">Add New Category</h3>
+          <h3 class="text-lg font-semibold text-gray-100">Add New Category</h3>
           <button
             @click="showAddCategoryModal = false; categoryError = ''"
             class="text-gray-400 hover:text-gray-600"
@@ -940,11 +940,11 @@
       @click="showDeleteCategoryModal = false"
     >
       <div
-        class="bg-white rounded-xl p-6 w-full max-w-md mx-4"
+        class="bg-gray-900/90 backdrop-blur-sm rounded-xl p-6 w-full max-w-md mx-4"
         @click.stop
       >
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-900">Delete Category</h3>
+          <h3 class="text-lg font-semibold text-gray-100">Delete Category</h3>
           <button
             @click="showDeleteCategoryModal = false"
             class="text-gray-400 hover:text-gray-600"
@@ -1120,6 +1120,22 @@ const stats = ref([
   }
 ])
 
+// Previous stats for percentage calculations
+const previousStats = ref({
+  totalItems: 0,
+  lowStockItems: 0,
+  totalCategories: 0,
+  totalInventoryValue: 0
+})
+
+// Current stats for reset operations
+const currentStatsRef = ref({
+  totalItems: 0,
+  lowStockItems: 0,
+  totalCategories: 0,
+  totalInventoryValue: 0
+})
+
 // Inventory items
 const items = ref([])
 
@@ -1182,6 +1198,76 @@ const newCategory = ref({
 // SKU validation
  const skuError = ref('')
  const isValidatingSKU = ref(false)
+
+// Utility functions
+const calculatePercentageChange = (current, previous) => {
+  if (previous === 0) {
+    return current > 0 ? '+100%' : '0%'
+  }
+
+  const change = ((current - previous) / previous) * 100
+  const sign = change >= 0 ? '+' : ''
+  return `${sign}${Math.round(change)}%`
+}
+
+const loadPreviousStats = () => {
+  const saved = localStorage.getItem('previousDashboardStats')
+  if (saved) {
+    try {
+      previousStats.value = JSON.parse(saved)
+    } catch (error) {
+      console.error('Failed to load previous stats:', error)
+      previousStats.value = {
+        totalItems: 0,
+        lowStockItems: 0,
+        totalCategories: 0,
+        totalInventoryValue: 0
+      }
+    }
+  }
+}
+
+const saveCurrentStats = (currentStats) => {
+  const statsToSave = {
+    totalItems: currentStats.totalItems || 0,
+    lowStockItems: currentStats.lowStockItems || 0,
+    totalCategories: currentStats.totalCategories || 0,
+    totalInventoryValue: currentStats.totalInventoryValue || 0
+  }
+
+  localStorage.setItem('previousDashboardStats', JSON.stringify(statsToSave))
+  previousStats.value = statsToSave
+}
+
+const resetPreviousStats = () => {
+  // Reset previous stats to current values to prevent invalid percentage calculations after deletions
+  // Use the current stats that were stored during the last fetchStats call
+  const currentStats = {
+    totalItems: currentStatsRef.value.totalItems || 0,
+    lowStockItems: currentStatsRef.value.lowStockItems || 0,
+    totalCategories: currentStatsRef.value.totalCategories || 0,
+    totalInventoryValue: currentStatsRef.value.totalInventoryValue || 0
+  }
+
+  // Clear localStorage to force fresh baseline on next load
+  localStorage.removeItem('previousDashboardStats')
+
+  saveCurrentStats(currentStats)
+  console.log('Previous stats reset after deletion:', currentStats)
+  console.log('localStorage cleared for fresh baseline')
+}
+
+const clearPreviousStats = () => {
+  // Clear previous stats completely to establish a fresh baseline
+  localStorage.removeItem('previousDashboardStats')
+  previousStats.value = {
+    totalItems: 0,
+    lowStockItems: 0,
+    totalCategories: 0,
+    totalInventoryValue: 0
+  }
+  console.log('Previous stats cleared completely for fresh baseline')
+}
 
 // API functions
 const apiCall = async (endpoint, options = {}) => {
@@ -1584,10 +1670,31 @@ const fetchStats = async () => {
       throw new Error('Failed to get stats data')
     }
 
-    stats.value[0].value = statsData.totalItems?.toString() || '0'
-    stats.value[1].value = statsData.lowStockItems?.toString() || '0'
-    stats.value[2].value = statsData.totalCategories?.toString() || '0'
-    stats.value[3].value = statsData.totalInventoryValue ? `$${statsData.totalInventoryValue.toLocaleString()}` : '$0'
+    // Store current values for next calculation
+    const currentStats = {
+      totalItems: statsData.totalItems || 0,
+      lowStockItems: statsData.lowStockItems || 0,
+      totalCategories: statsData.totalCategories || 0,
+      totalInventoryValue: statsData.totalInventoryValue || 0
+    }
+
+    // Store current stats for reset operations
+    currentStatsRef.value = { ...currentStats }
+
+    // Calculate percentage changes
+    stats.value[0].change = calculatePercentageChange(currentStats.totalItems, previousStats.value.totalItems)
+    stats.value[1].change = calculatePercentageChange(currentStats.lowStockItems, previousStats.value.lowStockItems)
+    stats.value[2].change = calculatePercentageChange(currentStats.totalCategories, previousStats.value.totalCategories)
+    stats.value[3].change = calculatePercentageChange(currentStats.totalInventoryValue, previousStats.value.totalInventoryValue)
+
+    // Update current values
+    stats.value[0].value = currentStats.totalItems.toString()
+    stats.value[1].value = currentStats.lowStockItems.toString()
+    stats.value[2].value = currentStats.totalCategories.toString()
+    stats.value[3].value = currentStats.totalInventoryValue ? `$${currentStats.totalInventoryValue.toLocaleString()}` : '$0'
+
+    // Save current stats for next calculation
+    saveCurrentStats(currentStats)
 
     return data.data
   } catch (error) {
@@ -1685,8 +1792,14 @@ const deleteItemAPI = async (id) => {
 
     console.log('deleteItemAPI: Item deleted successfully from database')
 
-    // Refresh stats first
-    await fetchStats()
+    // Refresh stats and categories first
+    await Promise.all([
+      fetchStats(),
+      fetchCategories()
+    ])
+
+    // Clear previous stats to establish fresh baseline for percentage calculations
+    clearPreviousStats()
 
     // Check if we need to adjust pagination
     const wasLastItemOnPage = items.value.length === 1 && currentPage.value > 1
@@ -1820,6 +1933,10 @@ const deleteCategoryAPI = async (categoryId) => {
 const initializeAuth = async () => {
   const token = localStorage.getItem('authToken')
   const userData = localStorage.getItem('user')
+
+  // Load previous stats for percentage calculations
+  loadPreviousStats()
+
   console.log('=== INITIALIZE AUTH START ===')
   console.log('initializeAuth: token exists:', !!token)
   console.log('initializeAuth: token value:', token ? '[TOKEN PRESENT]' : '[NO TOKEN]')
@@ -2055,17 +2172,36 @@ const openDeleteCategoryModal = (category) => {
 }
 
 const deleteCategory = async () => {
+  console.log('=== DELETE CATEGORY DEBUG START ===')
+  console.log('deleteCategory: categoryToDelete.value:', categoryToDelete.value)
+  console.log('deleteCategory: categoryToDelete.value type:', typeof categoryToDelete.value)
+  console.log('deleteCategory: categoryToDelete.value is null:', categoryToDelete.value === null)
+  console.log('deleteCategory: categoryToDelete.value is undefined:', categoryToDelete.value === undefined)
+
   if (!categoryToDelete.value) {
-    console.error('No category selected for deletion')
+    console.error('deleteCategory: No category selected for deletion - categoryToDelete.value is:', categoryToDelete.value)
+    return
+  }
+
+  // Additional safety check: ensure the category has required properties
+  if (!categoryToDelete.value.id || !categoryToDelete.value.name) {
+    console.error('deleteCategory: Category is missing required properties:', categoryToDelete.value)
+    console.error('deleteCategory: categoryToDelete.value.id:', categoryToDelete.value.id)
+    console.error('deleteCategory: categoryToDelete.value.name:', categoryToDelete.value.name)
     return
   }
 
   try {
     console.log('=== DELETE CATEGORY START ===')
-    console.log('Deleting category:', categoryToDelete.value.name)
-    console.log('Category ID:', categoryToDelete.value.id)
+    console.log('deleteCategory: About to access categoryToDelete.value.name')
+    console.log('deleteCategory: categoryToDelete.value at access time:', categoryToDelete.value)
+    console.log('deleteCategory: Deleting category:', categoryToDelete.value.name)
+    console.log('deleteCategory: Category ID:', categoryToDelete.value.id)
 
     await deleteCategoryAPI(categoryToDelete.value.id)
+
+    // Store the category name before clearing the reference
+    const deletedCategoryName = categoryToDelete.value.name
 
     // Close modal
     showDeleteCategoryModal.value = false
@@ -2075,8 +2211,11 @@ const deleteCategory = async () => {
     await fetchCategories()
     await fetchStats()
 
+    // Clear previous stats to establish fresh baseline for percentage calculations
+    clearPreviousStats()
+
     // If the deleted category was selected, reset to "All Items"
-    if (selectedCategory.value === categoryToDelete.value.name) {
+    if (selectedCategory.value === deletedCategoryName) {
       selectedCategory.value = 'All Items'
       await fetchItems(1, searchQuery.value, selectedCategory.value)
     }
@@ -2098,24 +2237,47 @@ const deleteCategory = async () => {
 }
 
 const deleteSelectedCategory = async () => {
+  console.log('=== DELETE SELECTED CATEGORY DEBUG START ===')
+  console.log('deleteSelectedCategory: selectedCategoryForDeletion.value:', selectedCategoryForDeletion.value)
+  console.log('deleteSelectedCategory: categories.value length:', categories.value.length)
+  console.log('deleteSelectedCategory: categories.value:', categories.value)
+
   if (!selectedCategoryForDeletion.value) {
-    console.error('No category selected for deletion')
+    console.error('deleteSelectedCategory: No category selected for deletion')
     return
   }
 
   // Find the selected category
   const category = categories.value.find(c => c.id === selectedCategoryForDeletion.value)
+  console.log('deleteSelectedCategory: Found category:', category)
+  console.log('deleteSelectedCategory: category type:', typeof category)
+  console.log('deleteSelectedCategory: category is null:', category === null)
+  console.log('deleteSelectedCategory: category is undefined:', category === undefined)
+
   if (!category) {
-    console.error('Selected category not found')
+    console.error('deleteSelectedCategory: Selected category not found')
+    return
+  }
+
+  // Additional validation: ensure category has required properties
+  if (!category.id || !category.name) {
+    console.error('deleteSelectedCategory: Category is missing required properties:', category)
     return
   }
 
   // Set the category to delete and use the existing delete method
+  console.log('deleteSelectedCategory: Setting categoryToDelete.value to:', category)
   categoryToDelete.value = category
+  console.log('deleteSelectedCategory: categoryToDelete.value after assignment:', categoryToDelete.value)
   selectedCategoryForDeletion.value = ''
 
+  // Small delay to ensure Vue reactivity has processed the assignment
+  await new Promise(resolve => setTimeout(resolve, 0))
+
   // Call the existing delete method
+  console.log('deleteSelectedCategory: About to call deleteCategory()')
   await deleteCategory()
+  console.log('=== DELETE SELECTED CATEGORY DEBUG END ===')
 }
 
 const openItemDetail = (item) => {
