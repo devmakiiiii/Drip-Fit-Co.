@@ -1,0 +1,107 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// User model with authentication fields
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("user") // admin, manager, user
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  inventoryTransactions InventoryTransaction[]
+
+  @@map("users")
+}
+
+// Category model for item categorization
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  items Item[]
+
+  @@map("categories")
+}
+
+// Item model with all inventory fields
+model Item {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  sku         String   @unique
+  barcode     String?
+  categoryId  String
+  unit        String   // piece, kg, liter, box, etc.
+  minStock    Int      @default(0)
+  maxStock    Int?
+  currentStock Int     @default(0)
+  unitCost    Float
+  sellingPrice Float
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  category         Category              @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  images           ItemImage[]
+  inventoryTransactions InventoryTransaction[]
+
+  @@map("items")
+}
+
+// Item image model for image management
+model ItemImage {
+  id       String @id @default(cuid())
+  itemId   String
+  url      String
+  alt      String?
+  isPrimary Boolean @default(false)
+  sortOrder Int    @default(0)
+  createdAt DateTime @default(now())
+
+  // Relations
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@map("item_images")
+}
+
+// Inventory transaction model for audit trail
+model InventoryTransaction {
+  id              String   @id @default(cuid())
+  itemId          String
+  userId          String
+  type            String   // IN, OUT, ADJUSTMENT, TRANSFER
+  quantity        Int
+  previousStock   Int
+  newStock        Int
+  unitCost        Float?
+  reference       String?  // PO number, SO number, etc.
+  notes           String?
+  transactionDate DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  // Relations
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("inventory_transactions")
+}
