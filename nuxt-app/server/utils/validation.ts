@@ -27,7 +27,7 @@ export const updateCategorySchema = z.object({
 export const createItemSchema = z.object({
   name: z.string().min(1, 'Item name is required').max(200, 'Item name too long'),
   description: z.string().optional(),
-  sku: z.string().min(1, 'SKU is required').max(50, 'SKU too long'),
+  sku: z.string().min(1, 'SKU must be at least 1 character').max(50, 'SKU too long').optional(),
   barcode: z.string().optional(),
   categoryId: z.string().min(1, 'Category is required'),
   unit: z.string().min(1, 'Unit is required').max(20, 'Unit too long'),

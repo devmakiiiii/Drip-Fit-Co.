@@ -91,15 +91,18 @@ export default defineEventHandler(async (event) => {
       sortOrder
     } = validatedQuery
 
+    // Default to showing only active items if not specified
+    const activeFilter = isActive !== undefined ? isActive : true
+
     // Build where clause
     const where: any = {}
     console.log('Items API: Building where clause...')
 
     if (search) {
       where.OR = [
-        { name: { contains: search, mode: 'insensitive' } },
-        { sku: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } }
+        { name: { contains: search } },
+        { sku: { contains: search } },
+        { description: { contains: search } }
       ]
       console.log('Items API: Added search conditions for:', search)
     }
@@ -109,10 +112,9 @@ export default defineEventHandler(async (event) => {
       console.log('Items API: Added category filter:', categoryId)
     }
 
-    if (isActive !== undefined) {
-      where.isActive = isActive
-      console.log('Items API: Added active filter:', isActive)
-    }
+    // Always apply active filter (defaults to true)
+    where.isActive = activeFilter
+    console.log('Items API: Added active filter:', activeFilter)
 
     console.log('Items API: Final where clause:', where)
 

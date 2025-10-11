@@ -2,6 +2,7 @@ import { requireAuth, requireRole } from '../../middleware/auth'
 import { createItemSchema, type CreateItemInput } from '../../utils/validation'
 import { AppError } from '../../utils/error'
 import { prisma } from '../../utils/db'
+import { generateUniqueSku } from '../../utils/sku'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -9,7 +10,35 @@ export default defineEventHandler(async (event) => {
     await requireRole(['admin', 'manager'])(event)
 
     const body = await readBody<CreateItemInput>(event)
+
+    // Preprocess: treat empty SKU as not provided for auto-generation
+    if (body.sku === "") {
+      body.sku = undefined
+    }
+
+    console.log('=== SERVER CREATE ITEM DEBUG ===')
+    console.log('Raw body received:', JSON.stringify(body, null, 2))
+    console.log('Body types:', {
+      name: typeof body.name,
+      description: typeof body.description,
+      sku: typeof body.sku,
+      categoryId: typeof body.categoryId,
+      unit: typeof body.unit,
+      minStock: typeof body.minStock,
+      maxStock: typeof body.maxStock,
+      currentStock: typeof body.currentStock,
+      unitCost: typeof body.unitCost,
+      sellingPrice: typeof body.sellingPrice,
+      isActive: typeof body.isActive
+    })
+    console.log('=== SERVER CREATE ITEM DEBUG END ===')
+
     const validatedData = createItemSchema.parse(body)
+
+    // Auto-generate SKU if not provided
+    if (!validatedData.sku) {
+      validatedData.sku = await generateUniqueSku()
+    }
 
     // Check if SKU already exists
     console.log(`=== SKU VALIDATION ===`)
@@ -45,7 +74,7 @@ export default defineEventHandler(async (event) => {
     }
 
     const item = await prisma.item.create({
-      data: validatedData,
+      data: { ...validatedData, sku: validatedData.sku as string },
       include: {
         category: {
           select: {
@@ -78,9 +107,18 @@ export default defineEventHandler(async (event) => {
     }
 
     if (error instanceof Error && error.name === 'ZodError') {
+      console.log('=== ZOD VALIDATION ERROR ===')
+      console.log('ZodError details:', (error as any).issues)
+      console.log('Raw error:', error)
+      console.log('=== ZOD VALIDATION ERROR END ===')
       throw new AppError('Invalid input data', 400)
     }
 
+    console.log('=== UNEXPECTED ERROR ===')
+    console.log('Error type:', (error as any).constructor?.name || 'Unknown')
+    console.log('Error message:', (error as any).message || 'No message')
+    console.log('Error stack:', (error as any).stack || 'No stack')
+    console.log('=== UNEXPECTED ERROR END ===')
     throw new AppError('Failed to create item', 500)
   }
 })

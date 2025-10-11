@@ -1,73 +1,6 @@
 <template>
-  <div class="min-h-screen">
-    <!-- Authentication Check -->
-    <div v-if="!isAuthenticated" class="flex items-center justify-center min-h-screen">
-      <div class="bg-white/90 backdrop-blur-sm p-8 rounded-xl shadow-lg w-full max-w-md mx-4">
-        <div class="text-center mb-6">
-          <div class="w-32 h-32 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg border-2 border-purple-200 overflow-hidden">
-            <img src="/images/logo.png" alt="DRIP FIT CO. Logo" class="w-24 h-24 rounded-full object-cover" />
-          </div>
-          <h2 class="text-4xl font-bold text-gray-900" style="font-family: 'Creepster', cursive; color: #000000; text-shadow: 3px 3px 6px rgba(0,0,0,0.4);">DRIP FIT CO.</h2>
-          <p class="text-gray-600 mt-2">Inventory Management System</p>
-        </div>
-
-        <form @submit.prevent="handleLogin" class="space-y-4">
-          <!-- Error display -->
-          <div v-if="loginError" class="bg-red-50 border border-red-200 rounded-lg p-3">
-            <p class="text-red-800 text-sm">{{ loginError }}</p>
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
-            <input
-              v-model="loginEmail"
-              type="email"
-              required
-              placeholder="Enter your email"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-              :disabled="isLoggingIn"
-            />
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
-            <input
-              v-model="loginPassword"
-              type="password"
-              required
-              placeholder="Enter your password"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-              :disabled="isLoggingIn"
-            />
-          </div>
-
-          <button
-            type="submit"
-            :disabled="isLoggingIn || !loginEmail || !loginPassword"
-            class="w-full bg-purple-600 text-white py-2 px-4 rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
-          >
-            <svg v-if="isLoggingIn" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-            </svg>
-            <span>{{ isLoggingIn ? 'Signing in...' : 'Sign In' }}</span>
-          </button>
-        </form>
-
-        <div class="mt-6 text-center">
-          <p class="text-sm text-gray-600">
-            Demo Accounts:
-          </p>
-          <div class="mt-2 space-y-1 text-xs text-gray-500">
-            <p><strong>Admin:</strong> admin@example.com / password</p>
-            <p><strong>Manager:</strong> manager@example.com / password</p>
-            <p><strong>User:</strong> user@example.com / password</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
+  <div class="min-h-screen overflow-y-auto">
     <!-- Main Application -->
-    <div v-else>
       <!-- Error Alert -->
       <div v-if="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mx-6 mt-4">
         {{ error }}
@@ -81,118 +14,136 @@
       </div>
 
       <!-- Header -->
-      <header class="bg-gray-900/90 backdrop-blur-sm border-b border-gray-700/50 px-6 py-4">
+      <header class="relative overflow-visible bg-gray-900/80 backdrop-blur-xl border-b border-white/10 px-4 md:px-6 py-4 md:py-5 z-10">
         <div class="flex items-center justify-between">
-          <div class="flex items-center space-x-4">
-            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center overflow-hidden border-2 border-purple-200 shadow-sm">
-              <img src="/images/logo.png" alt="DRIP FIT CO. Logo" class="w-12 h-12 rounded-full object-cover" />
+          <div class="flex items-center space-x-3 md:space-x-4">
+            <div class="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-purple-400 to-blue-500 rounded-2xl flex items-center justify-center overflow-hidden shadow-lg border border-primary-300">
+              <img src="/images/logo.png" alt="DRIP FIT CO. Logo" class="w-9 h-9 md:w-12 md:h-12 rounded-2xl object-cover" />
             </div>
             <div>
-              <h1 class="text-3xl font-semibold text-gray-100" style="font-family: 'Creepster', cursive; color: #ffffff; text-shadow: 3px 3px 6px rgba(0,0,0,0.4);">DRIP FIT CO.</h1>
-              <p class="text-sm text-gray-300">Inventory Management</p>
+              <h1 class="text-2xl md:text-3xl font-bold text-white" style="font-family: 'Creepster', cursive; text-shadow: 0 0 20px rgba(147, 51, 234, 0.5);">DRIP FIT CO.</h1>
             </div>
           </div>
-          <div class="flex items-center space-x-4">
+          <div class="flex items-center space-x-2 md:space-x-4">
             <div class="relative">
-              <Search class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Search class="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" aria-hidden="true" />
               <input
                 v-model="searchQuery"
                 @keyup.enter="handleSearch"
                 type="text"
                 placeholder="Search inventory..."
-                class="pl-10 pr-4 py-2 border border-gray-600 rounded-lg bg-gray-800 text-gray-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                class="input-modern pl-14 pr-4 py-3 w-64 md:w-80 focus:ring-purple-400 focus-ring"
+                aria-label="Search inventory items"
+                role="searchbox"
               />
             </div>
             <button
               v-if="canManageItems"
               @click="showAddModal = true"
               :disabled="isLoading"
-              class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="btn-primary flex items-center space-x-1 md:space-x-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 px-3 md:px-4 py-2 text-sm md:text-base"
             >
               <Plus class="w-4 h-4" />
-              <span>Add Item</span>
+              <span class="hidden sm:inline">Add Item</span>
+              <span class="sm:hidden">Add</span>
             </button>
             <button
               v-if="canManageCategories"
               @click="showAddCategoryModal = true"
               :disabled="isLoading"
-              class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="bg-gradient-to-r from-emerald-600 to-green-600 text-white px-3 md:px-4 py-2 rounded-xl shadow-lg hover:shadow-emerald-500/25 hover:scale-105 transition-all duration-200 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-gray-900 flex items-center space-x-1 md:space-x-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 text-sm md:text-base"
             >
               <Plus class="w-4 h-4" />
-              <span>Add Category</span>
+              <span class="hidden sm:inline">Add Category</span>
+              <span class="sm:hidden">Category</span>
             </button>
             <button
-              v-if="isAuthenticated && canManageCategories"
+              v-if="canManageCategories"
               @click="showDeleteCategoryModal = true"
-              :disabled="!categories.length || isLoading"
-              class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              :disabled="!deletableCategories.length || isLoading"
+              class="btn-danger flex items-center space-x-1 md:space-x-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 px-3 md:px-4 py-2 text-sm md:text-base"
               :title="`Delete a category (Role: ${user?.role || 'none'})`"
             >
               <X class="w-4 h-4" />
-              <span>Delete Category</span>
+              <span class="hidden sm:inline">Delete Category</span>
+              <span class="sm:hidden">Delete</span>
             </button>
-            <div class="relative user-menu-container">
+            <!-- User Dropdown -->
+            <div class="relative">
               <button
-                @click="showUserMenu = !showUserMenu"
-                class="flex items-center space-x-2 bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 hover:bg-gray-700 hover:border-gray-500 transition-colors text-gray-100"
+                @click="toggleUserDropdown"
+                class="btn-secondary flex items-center space-x-1 md:space-x-2 px-3 md:px-4 py-2 text-sm md:text-base"
               >
-                <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
-                  <span class="text-sm font-medium text-purple-700">
-                    {{ user?.name?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || 'U' }}
-                  </span>
+                <div class="flex items-center space-x-2">
+                  <div class="w-6 h-6 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                    </svg>
+                  </div>
+                  <div class="hidden sm:block text-left">
+                    <div class="text-xs text-gray-300">{{ user?.name || 'User' }}</div>
+                    <div class="text-xs text-gray-400 capitalize">{{ user?.role || 'user' }}</div>
+                  </div>
                 </div>
-                <span class="text-gray-700 font-medium">{{ user?.name || user?.email || 'User' }}</span>
-                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': showUserDropdown }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                 </svg>
               </button>
 
-              <!-- User Dropdown Menu -->
+              <!-- Dropdown Menu -->
               <div
-                v-if="showUserMenu"
-                class="absolute right-0 mt-2 w-48 bg-gray-800 rounded-lg shadow-lg border border-gray-600 py-1 z-50"
+                v-if="showUserDropdown"
+                class="absolute right-0 mt-2 w-48 bg-gray-800/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-xl z-50 animate-fade-in"
                 @click.stop
               >
-                <div class="px-4 py-2 border-b border-gray-600">
-                  <p class="text-sm font-medium text-gray-100">{{ user?.name || 'User' }}</p>
-                  <p class="text-xs text-gray-400">{{ user?.email }}</p>
-                  <p class="text-xs text-purple-400 capitalize">{{ user?.role || 'user' }}</p>
+                <div class="p-3 border-b border-white/10">
+                  <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center">
+                      <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                      </svg>
+                    </div>
+                    <div>
+                      <div class="text-sm font-medium text-white">{{ user?.name || 'User' }}</div>
+                      <div class="text-xs text-gray-400 capitalize">{{ user?.role || 'user' }}</div>
+                    </div>
+                  </div>
                 </div>
-                <button
-                  @click="handleLogout"
-                  :disabled="isLoggingOut"
-                  class="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <svg v-if="isLoggingOut" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                  </svg>
-                  <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
-                  </svg>
-                  <span>{{ isLoggingOut ? 'Logging out...' : 'Logout' }}</span>
-                </button>
+                <div class="p-2">
+                  <button
+                    @click="handleLogout"
+                    class="w-full flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:bg-white/5 hover:text-white rounded-lg transition-all duration-200"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                    </svg>
+                    <span>Logout</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </header>
 
-        <div class="flex">
+        <div class="flex flex-1 min-h-0">
           <!-- Sidebar -->
-            <aside class="w-64 bg-gray-900/90 backdrop-blur-sm border-r border-gray-700/50 min-h-screen">
-            <nav class="p-4 space-y-2">
+            <aside class="w-64 md:w-64 bg-gray-900/80 backdrop-blur-xl border-r border-white/10 min-h-screen">
+              <nav class="p-4 md:p-6 space-y-3">
               <button
                 @click="selectedCategory = 'All Items'; handleCategoryChange()"
                 :class="[
-                  'w-full text-left px-3 py-2 rounded-lg flex items-center space-x-3 transition-colors',
+                  'w-full text-left px-4 py-3 rounded-xl flex items-center space-x-3 transition-all duration-200 group',
                   selectedCategory === 'All Items'
-                    ? 'bg-purple-900 text-purple-300'
-                    : 'text-gray-300 hover:bg-gray-700'
+                    ? 'bg-gradient-to-r from-purple-600/20 to-blue-600/20 text-purple-300 border border-purple-500/30'
+                    : 'text-gray-300 hover:bg-white/5 hover:text-white'
                 ]"
+                :aria-pressed="selectedCategory === 'All Items'"
+                aria-label="Show all items"
               >
-                <Package class="w-5 h-5" />
-                <span>All Items</span>
-                <span class="ml-auto text-sm bg-gray-700 text-gray-300 px-2 py-1 rounded-full">
+                <Package class="w-5 h-5 group-hover:scale-110 transition-transform duration-200" aria-hidden="true" />
+                <span class="font-medium">All Items</span>
+                <span class="ml-auto text-sm bg-white/10 text-gray-300 px-3 py-1 rounded-full border border-white/10" aria-label="{{ totalItems }} items">
                   {{ totalItems }}
                 </span>
               </button>
@@ -201,15 +152,15 @@
                 :key="category.id"
                 @click="selectedCategory = category.name; handleCategoryChange()"
                 :class="[
-                  'w-full text-left px-3 py-2 rounded-lg flex items-center space-x-3 transition-colors group',
+                  'w-full text-left px-4 py-3 rounded-xl flex items-center space-x-3 transition-all duration-200 group',
                   selectedCategory === category.name
-                    ? 'bg-purple-900 text-purple-300'
-                    : 'text-gray-300 hover:bg-gray-700'
+                    ? 'bg-gradient-to-r from-purple-600/20 to-blue-600/20 text-purple-300 border border-purple-500/30'
+                    : 'text-gray-300 hover:bg-white/5 hover:text-white'
                 ]"
               >
-                <Package class="w-5 h-5" />
-                <span>{{ category.name }}</span>
-                <span class="ml-auto text-sm bg-gray-700 text-gray-300 px-2 py-1 rounded-full">
+                <Package class="w-5 h-5 group-hover:scale-110 transition-transform duration-200" />
+                <span class="font-medium">{{ category.name }}</span>
+                <span class="ml-auto text-sm bg-white/10 text-gray-300 px-3 py-1 rounded-full border border-white/10">
                   {{ category._count?.items || 0 }}
                 </span>
               </button>
@@ -217,11 +168,22 @@
           </aside>
 
         <!-- Main Content -->
-        <main class="flex-1 p-6">
+        <main class="flex-1 p-4 md:p-6">
           <!-- Loading State -->
-          <div v-if="isLoading" class="flex items-center justify-center py-12">
-            <Loader2 class="w-8 h-8 animate-spin text-purple-400" />
-            <span class="ml-2 text-gray-300">Loading...</span>
+          <div v-if="isLoading" class="py-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              <div v-for="n in 8" :key="n" class="skeleton-card p-5">
+                <div class="aspect-square bg-gray-700/50 rounded-xl mb-4 skeleton"></div>
+                <div class="space-y-3">
+                  <div class="h-5 bg-gray-700/50 rounded skeleton"></div>
+                  <div class="h-4 bg-gray-700/50 rounded w-3/4 skeleton"></div>
+                  <div class="flex justify-between items-center">
+                    <div class="h-6 bg-gray-700/50 rounded w-16 skeleton"></div>
+                    <div class="h-6 bg-gray-700/50 rounded w-20 skeleton"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Error State -->
@@ -238,43 +200,56 @@
           <!-- Content -->
           <div v-else>
             <!-- Stats Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
               <div
                 v-for="stat in stats"
                 :key="stat.title"
-                class="bg-gray-900/90 backdrop-blur-sm p-6 rounded-xl border border-gray-700/50"
+                class="card-glass-hover p-6 relative overflow-hidden group animate-fade-in"
               >
-                <div class="flex items-center justify-between">
-                  <div>
-                    <p class="text-sm font-medium text-gray-300">{{ stat.title }}</p>
-                    <p class="text-2xl font-bold text-gray-100 mt-1">{{ stat.value }}</p>
-                    <p :class="[
-                      'text-sm mt-1',
-                      stat.change.startsWith('+') ? 'text-green-400' : 'text-red-400'
-                    ]">
-                      {{ stat.change }}
-                    </p>
+                <!-- Animated background gradient -->
+                <div class="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-blue-600/5 to-emerald-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+
+                <!-- Decorative elements -->
+                <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-white/5 to-transparent rounded-full -translate-y-6 translate-x-6"></div>
+                <div class="absolute bottom-0 left-0 w-16 h-16 bg-gradient-to-tr from-purple-500/10 to-transparent rounded-full translate-y-4 -translate-x-4"></div>
+
+                <div class="relative z-10 flex items-center justify-between">
+                  <div class="flex-1">
+                    <p class="text-sm font-medium text-gray-300 mb-2">{{ stat.title }}</p>
+                    <p class="text-3xl font-bold text-white mb-1 tracking-tight">{{ stat.value }}</p>
+                    <div class="flex items-center space-x-1">
+                      <span :class="[
+                        'text-sm font-medium px-2 py-1 rounded-full',
+                        stat.change.startsWith('+') ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'
+                      ]">
+                        {{ stat.change }}
+                      </span>
+                    </div>
                   </div>
-                  <div :class="[
-                    'w-12 h-12 rounded-lg flex items-center justify-center',
-                    stat.bgColor
-                  ]">
-                    <component :is="stat.icon" :class="['w-6 h-6', stat.iconColor]" />
+                  <div class="relative">
+                    <div :class="[
+                      'w-14 h-14 rounded-2xl flex items-center justify-center relative overflow-hidden',
+                      stat.bgColor
+                    ]">
+                      <!-- Icon glow effect -->
+                      <div class="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent rounded-2xl"></div>
+                      <component :is="stat.icon" :class="['w-7 h-7 relative z-10', stat.iconColor]" />
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
             <!-- Inventory Grid -->
-            <div class="bg-gray-900/90 backdrop-blur-sm rounded-xl border border-gray-700/50">
-              <div class="p-6 border-b border-gray-700">
+            <div class="card-glass rounded-2xl overflow-hidden">
+              <div class="p-6 border-b border-white/10">
                 <div class="flex items-center justify-between">
-                  <h2 class="text-lg font-semibold text-gray-100">Inventory Items</h2>
+                  <h2 class="text-xl font-bold text-white">Inventory Items</h2>
                   <div class="flex items-center space-x-4">
                     <select
                       v-model="sortBy"
                       @change="handleSortChange"
-                      class="border border-gray-600 rounded-lg px-3 py-2 text-sm bg-gray-800 text-gray-100"
+                      class="input-modern px-4 py-2 text-sm w-48 focus:ring-purple-400"
                     >
                       <option value="createdAt">Sort by Date</option>
                       <option value="name">Sort by Name</option>
@@ -285,54 +260,78 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 p-6">
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 p-6" role="grid" aria-label="Inventory items">
                 <div
                   v-for="item in filteredItems"
                   :key="item.id"
                   @click="openItemDetail(item)"
-                  class="border border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer bg-gray-800/50"
+                  class="card-glass-hover p-5 cursor-pointer group animate-scale-in"
+                  role="gridcell"
+                  :aria-label="'View details for ' + item.name"
+                  tabindex="0"
+                  @keydown.enter="openItemDetail(item)"
+                  @keydown.space.prevent="openItemDetail(item)"
                 >
-                  <div class="aspect-square bg-gray-100 rounded-lg mb-4 overflow-hidden">
+                  <!-- Image container with overlay -->
+                  <div class="aspect-square bg-gradient-to-br from-gray-700 to-gray-800 rounded-xl mb-4 overflow-hidden relative">
                     <img
                       :src="item.images?.[0]?.url || '/placeholder.svg'"
                       :alt="item.name"
-                      class="w-full h-full object-cover"
+                      class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
                     />
+                    <!-- Hover overlay -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <!-- Quick action button -->
+                    <button class="absolute top-3 right-3 w-8 h-8 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-white/30">
+                      <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                      </svg>
+                    </button>
                   </div>
-                  <h3 class="font-medium text-gray-100 mb-1">{{ item.name }}</h3>
-                  <p class="text-sm text-gray-400 mb-2">{{ item.category?.name || 'No Category' }}</p>
-                  <div class="flex items-center justify-between">
-                    <span class="text-lg font-bold text-gray-100">{{ formatCurrency(item.sellingPrice) }}</span>
-                    <span :class="[
-                      'px-2 py-1 rounded-full text-xs font-medium',
-                      getStockStatusColor(item)
-                    ]">
-                      {{ getStockStatus(item) }}
-                    </span>
+
+                  <!-- Content -->
+                  <div class="space-y-2">
+                    <h3 class="font-semibold text-white text-lg leading-tight group-hover:text-purple-300 transition-colors duration-200">{{ item.name }}</h3>
+                    <p class="text-sm text-gray-400">{{ item.category?.name || 'No Category' }}</p>
+
+                    <div class="flex items-center justify-between pt-2">
+                      <span class="text-xl font-bold text-white">{{ formatCurrency(item.sellingPrice) }}</span>
+                      <span :class="[
+                        'px-3 py-1 rounded-full text-xs font-semibold',
+                        getStockStatusColor(item)
+                      ]">
+                        {{ getStockStatus(item) }}
+                      </span>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs text-gray-500">
+                      <span>SKU: {{ item.sku }}</span>
+                      <span class="text-gray-400">{{ item.unit }}</span>
+                    </div>
                   </div>
-                  <p class="text-xs text-gray-400 mt-1">SKU: {{ item.sku }}</p>
                 </div>
               </div>
 
               <!-- Pagination -->
-              <div v-if="totalPages > 1" class="p-6 border-t border-gray-700">
-                <div class="flex items-center justify-between">
-                  <div class="text-sm text-gray-300">
+              <div v-if="totalPages > 1" class="p-4 md:p-6 border-t border-gray-700">
+                <div class="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0">
+                  <div class="text-sm text-gray-300 text-center md:text-left">
                     Showing {{ ((currentPage - 1) * itemsPerPage) + 1 }} to {{ Math.min(currentPage * itemsPerPage, totalItems) }} of {{ totalItems }} items
                   </div>
                   <div class="flex items-center space-x-2">
                     <button
                       @click="handlePageChange(currentPage - 1)"
                       :disabled="currentPage === 1"
-                      class="px-3 py-2 border border-gray-600 rounded-lg bg-gray-800 text-gray-100 hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="btn-secondary px-3 md:px-4 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white/10 focus-ring"
                     >
                       Previous
                     </button>
-                    <span class="px-3 py-2 text-gray-100">{{ currentPage }} / {{ totalPages }}</span>
+                    <span class="px-3 md:px-4 py-2 text-white font-medium text-sm">{{ currentPage }} / {{ totalPages }}</span>
                     <button
                       @click="handlePageChange(currentPage + 1)"
                       :disabled="currentPage === totalPages"
-                      class="px-3 py-2 border border-gray-600 rounded-lg bg-gray-800 text-gray-100 hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="btn-secondary px-3 md:px-4 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white/10 focus-ring"
                     >
                       Next
                     </button>
@@ -343,23 +342,21 @@
           </div>
         </main>
       </div>
-    </div>
-
     <!-- Add Item Modal -->
     <div
       v-if="showAddModal"
-      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in"
       @click="showAddModal = false"
     >
       <div
-        class="bg-white/90 backdrop-blur-sm rounded-xl p-6 w-full max-w-md mx-4"
+        class="modal-modern p-8 w-full max-w-lg mx-4 animate-scale-in scrollbar-modern overflow-y-auto max-h-[90vh]"
         @click.stop
       >
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-100">Add New Item</h3>
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-2xl font-bold text-white">Add New Item</h3>
           <button
             @click="showAddModal = false; error = ''"
-            class="text-gray-400 hover:text-gray-600"
+            class="text-gray-400 hover:text-white p-2 rounded-full hover:bg-white/10 transition-all duration-200"
           >
             <X class="w-5 h-5" />
           </button>
@@ -373,53 +370,51 @@
           </button>
         </div>
         
-        <form @submit.prevent="addNewItem" class="space-y-4">
+        <form @submit.prevent="addNewItem" class="space-y-6">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Item Name</label>
+            <label class="block text-sm font-semibold text-white mb-2">Item Name</label>
             <input
               v-model="newItem.name"
               type="text"
-              required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              class="input-modern focus:ring-purple-400 w-full"
+              placeholder="Enter item name..."
             />
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+            <label class="block text-sm font-semibold text-white mb-2">Description</label>
             <textarea
               v-model="newItem.description"
               rows="3"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              class="input-modern focus:ring-purple-400 resize-none w-full"
               placeholder="Enter item description..."
             ></textarea>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">SKU</label>
+            <label class="block text-sm font-semibold text-white mb-2">SKU <span class="text-sm text-gray-400">(Optional - will be auto-generated if empty)</span></label>
             <input
               v-model="newItem.sku"
               type="text"
-              required
               :class="[
-                'w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent',
-                skuError ? 'border-red-300' : 'border-gray-300'
+                'input-modern focus:ring-purple-400 w-full',
+                skuError ? 'border-red-400 focus:ring-red-400' : ''
               ]"
-              placeholder="Enter unique SKU..."
+              placeholder="Enter unique SKU or leave empty for auto-generation..."
             />
-            <div v-if="skuError" class="mt-1 text-sm text-red-600">
+            <div v-if="skuError" class="mt-2 text-sm text-red-400">
               {{ skuError }}
             </div>
-            <div v-else-if="isValidatingSKU" class="mt-1 text-sm text-blue-600">
+            <div v-else-if="isValidatingSKU" class="mt-2 text-sm text-blue-400">
               Checking SKU availability...
             </div>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+            <label class="block text-sm font-semibold text-white mb-2">Category</label>
             <select
               v-model="newItem.categoryId"
-              required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              class="input-modern focus:ring-purple-400 w-full"
             >
               <option value="">Select Category</option>
               <option
@@ -433,11 +428,10 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Unit</label>
+            <label class="block text-sm font-semibold text-white mb-2">Unit</label>
             <select
               v-model="newItem.unit"
-              required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              class="input-modern focus:ring-purple-400 w-full"
             >
               <option v-for="unit in unitOptions" :key="unit.value" :value="unit.value">
                 {{ unit.label }}
@@ -446,60 +440,56 @@
           </div>
 
           <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Unit Cost</label>
+            <div class="flex flex-col">
+              <label class="block text-sm font-semibold text-white mb-2 w-32">Unit Cost</label>
               <input
                 v-model.number="newItem.unitCost"
                 type="number"
                 step="0.01"
-                required
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                class="input-modern focus:ring-purple-400"
               />
             </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Selling Price</label>
+            <div class="flex flex-col">
+              <label class="block text-sm font-semibold text-white mb-2 w-32">Selling Price</label>
               <input
                 v-model.number="newItem.sellingPrice"
                 type="number"
                 step="0.01"
-                required
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                class="input-modern focus:ring-purple-400"
               />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Current Stock</label>
+            <div class="flex flex-col">
+              <label class="block text-sm font-semibold text-white mb-2 w-32">Current Stock</label>
               <input
                 v-model.number="newItem.currentStock"
                 type="number"
-                required
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                class="input-modern focus:ring-purple-400"
               />
             </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Min Stock</label>
+            <div class="flex flex-col">
+              <label class="block text-sm font-semibold text-white mb-2 w-32">Min Stock</label>
               <input
                 v-model.number="newItem.minStock"
                 type="number"
-                required
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                class="input-modern focus:ring-purple-400"
               />
             </div>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Max Stock (Optional)</label>
+            <label class="block text-sm font-semibold text-white mb-2">Max Stock (Optional)</label>
             <input
               v-model.number="newItem.maxStock"
               type="number"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              class="input-modern focus:ring-purple-400 w-full"
             />
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Item Image (Optional)</label>
+            <label class="block text-sm font-medium text-white mb-1">Item Image (Optional)</label>
             <div class="space-y-2">
               <input
                 type="file"
@@ -523,11 +513,11 @@
             </div>
           </div>
           
-          <div class="flex space-x-3 pt-4">
+          <div class="flex space-x-4 pt-6">
             <button
               type="button"
               @click="showAddModal = false"
-              class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+              class="flex-1 btn-secondary"
             >
               Cancel
             </button>
@@ -535,10 +525,10 @@
               type="submit"
               :disabled="!!skuError || isValidatingSKU"
               :class="[
-                'flex-1 px-4 py-2 rounded-lg',
+                'flex-1',
                 skuError || isValidatingSKU
-                  ? 'bg-gray-400 text-gray-600 cursor-not-allowed'
-                  : 'bg-purple-600 text-white hover:bg-purple-700'
+                  ? 'bg-gray-600/50 text-gray-400 cursor-not-allowed'
+                  : 'btn-primary'
               ]"
             >
               {{ isValidatingSKU ? 'Validating...' : 'Add Item' }}
@@ -555,7 +545,7 @@
       @click="selectedItem = null"
     >
       <div
-        class="bg-gray-900/90 backdrop-blur-sm rounded-xl p-6 w-full max-w-lg mx-4"
+        class="bg-gray-900/90 backdrop-blur-sm rounded-xl p-6 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto"
         @click.stop
       >
         <div class="flex items-center justify-between mb-4">
@@ -599,7 +589,7 @@
               <p class="text-gray-900 mt-1">{{ selectedItem.description || 'No description' }}</p>
             </div>
 
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium text-gray-700">Category</label>
                 <p class="text-gray-900">{{ selectedItem.category?.name || 'No Category' }}</p>
@@ -655,7 +645,7 @@
       @click="showEditModal = false"
     >
       <div
-        class="bg-gray-900/90 backdrop-blur-sm rounded-xl p-6 w-full max-w-md mx-4"
+        class="bg-gray-900/90 backdrop-blur-sm rounded-xl p-6 w-full max-w-md mx-4 overflow-y-auto max-h-[90vh]"
         @click.stop
       >
         <div class="flex items-center justify-between mb-4">
@@ -669,118 +659,118 @@
         </div>
 
         <form @submit.prevent="updateItem" class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Item Name</label>
-            <input
-              v-model="editItemForm.name"
-              type="text"
-              required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-            />
-          </div>
+           <div>
+             <label class="block text-sm font-semibold text-white mb-2">Item Name</label>
+             <input
+               v-model="editItemForm.name"
+               type="text"
+               required
+               class="input-modern focus:ring-purple-400 w-full"
+             />
+           </div>
 
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
-            <textarea
-              v-model="editItemForm.description"
-              rows="3"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-              placeholder="Enter item description..."
-            ></textarea>
-          </div>
+           <div>
+             <label class="block text-sm font-semibold text-white mb-2">Description</label>
+             <textarea
+               v-model="editItemForm.description"
+               rows="3"
+               class="input-modern focus:ring-purple-400 resize-none w-full"
+               placeholder="Enter item description..."
+             ></textarea>
+           </div>
 
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">SKU</label>
-            <input
-              v-model="editItemForm.sku"
-              type="text"
-              required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-              placeholder="Enter unique SKU..."
-            />
-          </div>
+           <div>
+             <label class="block text-sm font-semibold text-white mb-2">SKU</label>
+             <input
+               v-model="editItemForm.sku"
+               type="text"
+               required
+               class="input-modern focus:ring-purple-400 w-full"
+               placeholder="Enter unique SKU..."
+             />
+           </div>
 
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select
-              v-model="editItemForm.categoryId"
-              required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-            >
-              <option value="">Select Category</option>
-              <option
-                v-for="category in categories"
-                :key="category.id"
-                :value="category.id"
-              >
-                {{ category.name }}
-              </option>
-            </select>
-          </div>
+           <div>
+             <label class="block text-sm font-semibold text-white mb-2">Category</label>
+             <select
+               v-model="editItemForm.categoryId"
+               required
+               class="input-modern focus:ring-purple-400 w-full"
+             >
+               <option value="">Select Category</option>
+               <option
+                 v-for="category in categories"
+                 :key="category.id"
+                 :value="category.id"
+               >
+                 {{ category.name }}
+               </option>
+             </select>
+           </div>
 
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Unit</label>
-            <select
-              v-model="editItemForm.unit"
-              required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-            >
-              <option v-for="unit in unitOptions" :key="unit.value" :value="unit.value">
-                {{ unit.label }}
-              </option>
-            </select>
-          </div>
+           <div>
+             <label class="block text-sm font-semibold text-white mb-2">Unit</label>
+             <select
+               v-model="editItemForm.unit"
+               required
+               class="input-modern focus:ring-purple-400 w-full"
+             >
+               <option v-for="unit in unitOptions" :key="unit.value" :value="unit.value">
+                 {{ unit.label }}
+               </option>
+             </select>
+           </div>
 
           <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Unit Cost</label>
+            <div class="flex flex-col">
+              <label class="block text-sm font-semibold text-white mb-2 w-32">Unit Cost</label>
               <input
                 v-model.number="editItemForm.unitCost"
                 type="number"
                 step="0.01"
                 required
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                class="input-modern focus:ring-purple-400"
               />
             </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Selling Price</label>
+            <div class="flex flex-col">
+              <label class="block text-sm font-semibold text-white mb-2 w-32">Selling Price</label>
               <input
                 v-model.number="editItemForm.sellingPrice"
                 type="number"
                 step="0.01"
                 required
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                class="input-modern focus:ring-purple-400"
               />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Current Stock</label>
+            <div class="flex flex-col">
+              <label class="block text-sm font-semibold text-white mb-2 w-32">Current Stock</label>
               <input
                 v-model.number="editItemForm.currentStock"
                 type="number"
                 required
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                class="input-modern focus:ring-purple-400"
               />
             </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Min Stock</label>
+            <div class="flex flex-col">
+              <label class="block text-sm font-semibold text-white mb-2 w-32">Min Stock</label>
               <input
                 v-model.number="editItemForm.minStock"
                 type="number"
                 required
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                class="input-modern focus:ring-purple-400"
               />
             </div>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Max Stock (Optional)</label>
+            <label class="block text-sm font-semibold text-white mb-2">Max Stock (Optional)</label>
             <input
               v-model.number="editItemForm.maxStock"
               type="number"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              class="input-modern focus:ring-purple-400 w-full"
             />
           </div>
 
@@ -876,24 +866,24 @@
 
         <form @submit.prevent="addNewCategory" class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Category Name</label>
+            <label class="block text-sm font-medium text-white mb-1">Category Name</label>
             <input
               v-model="newCategory.name"
               type="text"
               required
               maxlength="100"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              class="input-modern w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
               placeholder="Enter category name..."
             />
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Description (Optional)</label>
+            <label class="block text-sm font-medium text-white mb-1">Description (Optional)</label>
             <textarea
               v-model="newCategory.description"
               rows="3"
               maxlength="500"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              class="input-modern w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
               placeholder="Enter category description..."
             ></textarea>
           </div>
@@ -905,14 +895,14 @@
               id="categoryIsActive"
               class="mr-2"
             />
-            <label for="categoryIsActive" class="text-sm font-medium text-gray-700">Active</label>
+            <label for="categoryIsActive" class="text-sm font-medium text-white">Active</label>
           </div>
 
           <div class="flex space-x-3 pt-4">
             <button
               type="button"
               @click="showAddCategoryModal = false"
-              class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+              class="flex-1 btn-secondary"
             >
               Cancel
             </button>
@@ -936,108 +926,342 @@
     <!-- Delete Category Modal -->
     <div
       v-if="showDeleteCategoryModal"
-      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
-      @click="showDeleteCategoryModal = false"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in"
+      @keydown.escape="closeDeleteCategoryModal"
+      @keydown.enter="handleEnterKey"
     >
       <div
-        class="bg-gray-900/90 backdrop-blur-sm rounded-xl p-6 w-full max-w-md mx-4"
+        class="modal-modern p-8 w-full max-w-lg mx-4 animate-scale-in scrollbar-modern overflow-y-auto max-h-[90vh]"
         @click.stop
       >
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-100">Delete Category</h3>
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-red-500/20 rounded-xl flex items-center justify-center">
+              <AlertTriangle class="w-6 h-6 text-red-400" />
+            </div>
+            <h3 class="text-2xl font-bold text-white">Delete Category</h3>
+          </div>
           <button
-            @click="showDeleteCategoryModal = false"
-            class="text-gray-400 hover:text-gray-600"
+            @click="closeDeleteCategoryModal"
+            class="text-gray-400 hover:text-white p-2 rounded-full hover:bg-white/10 transition-all duration-200"
+            :disabled="isDeletingCategory"
           >
             <X class="w-5 h-5" />
           </button>
         </div>
 
-        <div class="mb-4">
-          <!-- Show category selection if no specific category is selected -->
-          <div v-if="!categoryToDelete">
-            <label class="block text-sm font-medium text-gray-700 mb-2">Select Category to Delete</label>
-            <select
-              v-model="selectedCategoryForDeletion"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-red-500 focus:border-transparent"
-            >
-              <option value="">Choose a category...</option>
-              <option
-                v-for="category in categories"
-                :key="category.id"
-                :value="category.id"
-                :disabled="category._count?.items > 0"
-              >
-                {{ category.name }} ({{ category._count?.items || 0 }} items)
-              </option>
-            </select>
-            <p class="text-sm text-gray-500 mt-2">
-              Note: Only categories without items can be deleted.
-            </p>
-          </div>
-
-          <!-- Show category details if a specific category is selected -->
-          <div v-else>
-            <div class="flex items-center space-x-3 mb-3">
-              <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                <AlertTriangle class="w-5 h-5 text-red-600" />
-              </div>
-              <div>
-                <p class="font-medium text-gray-900">{{ categoryToDelete.name }}</p>
-                <p class="text-sm text-gray-500">
-                  {{ categoryToDelete._count?.items || 0 }} items in this category
-                </p>
-              </div>
-            </div>
-
-            <div v-if="categoryToDelete._count?.items > 0" class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
-              <p class="text-yellow-800 text-sm">
-                <strong>Warning:</strong> This category contains {{ categoryToDelete._count.items }} items.
-                You cannot delete a category that has items. Please move or delete all items first.
-              </p>
-            </div>
-
-            <div v-else class="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
-              <p class="text-red-800 text-sm">
-                Are you sure you want to delete this category? This action cannot be undone.
-              </p>
+        <!-- Error Display -->
+        <div v-if="deleteCategoryError" class="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
+          <div class="flex items-start space-x-3">
+            <X class="w-5 h-5 text-red-400 mt-0.5 flex-shrink-0" />
+            <div>
+              <p class="text-red-400 font-medium">Error</p>
+              <p class="text-red-300 text-sm mt-1">{{ deleteCategoryError }}</p>
             </div>
           </div>
         </div>
 
-        <div class="flex space-x-3">
+        <!-- Content -->
+        <div class="mb-8">
+          <!-- Show category selection if no specific category is selected -->
+          <div v-if="!categoryToDelete">
+            <label class="block text-sm font-semibold text-white mb-3">Select Category to Delete</label>
+            <div v-if="deletableCategories.length === 0" class="p-4 bg-gray-800/50 border border-gray-700/50 rounded-xl">
+              <div class="flex items-center space-x-3">
+                <AlertTriangle class="w-5 h-5 text-amber-400" />
+                <div>
+                  <p class="text-amber-300 font-semibold">No Categories Available for Deletion</p>
+                  <p class="text-amber-200 text-sm mt-1">
+                    All categories contain items. You must move or delete all items from a category before you can delete it.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div v-else>
+              <select
+                v-model="selectedCategoryForDeletion"
+                class="input-modern focus:ring-red-400 w-full"
+                :disabled="isDeletingCategory"
+              >
+                <option value="">Choose a category...</option>
+                <option
+                  v-for="category in deletableCategories"
+                  :key="category.id"
+                  :value="category.id"
+                >
+                  {{ category.name }}
+                </option>
+              </select>
+              <div class="mt-3 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                <div class="flex items-start space-x-2">
+                  <AlertTriangle class="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
+                  <p class="text-blue-300 text-sm">
+                    <strong>Note:</strong> Only categories without items can be deleted. Only empty categories are shown in the dropdown above.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Show category details if a specific category is selected -->
+          <div v-else>
+            <!-- Category Info Card -->
+            <div class="bg-gray-800/50 border border-gray-700/50 rounded-xl p-4 mb-4">
+              <div class="flex items-center space-x-3 mb-3">
+                <div class="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center">
+                  <Package class="w-6 h-6 text-red-400" />
+                </div>
+                <div>
+                  <p class="font-bold text-white text-lg">{{ categoryToDelete.name }}</p>
+                  <p class="text-sm text-gray-400">
+                    {{ categoryToDelete._count?.items || 0 }} items in this category
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Warning for categories with items -->
+            <div v-if="categoryToDelete._count?.items > 0" class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 mb-4">
+              <div class="flex items-start space-x-3">
+                <AlertTriangle class="w-5 h-5 text-amber-400 mt-0.5 flex-shrink-0" />
+                <div>
+                  <p class="text-amber-300 font-semibold">Cannot Delete Category</p>
+                  <p class="text-amber-200 text-sm mt-1">
+                    This category contains {{ categoryToDelete._count.items }} items.
+                    You must move or delete all items in this category before you can delete it.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Confirmation for empty categories -->
+            <div v-else class="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-4">
+              <div class="flex items-start space-x-3">
+                <AlertTriangle class="w-5 h-5 text-red-400 mt-0.5 flex-shrink-0" />
+                <div>
+                  <p class="text-red-300 font-semibold">Danger Zone</p>
+                  <p class="text-red-200 text-sm mt-1">
+                    You are about to permanently delete the category "<strong>{{ categoryToDelete.name }}</strong>".
+                    This action cannot be undone and will remove the category from your inventory system.
+                  </p>
+                  <div class="mt-3 p-2 bg-red-500/20 rounded-lg">
+                    <p class="text-red-300 text-xs">
+                      <strong>Impact:</strong> This category will be completely removed from the system.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex space-x-4">
           <button
             type="button"
-            @click="showDeleteCategoryModal = false"
-            class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+            @click="closeDeleteCategoryModal"
+            class="flex-1 btn-secondary"
           >
             Cancel
           </button>
           <button
             v-if="categoryToDelete && categoryToDelete._count?.items === 0"
-            @click="deleteCategory"
+            @click="confirmDeleteCategory"
             :disabled="isDeletingCategory"
             :class="[
-              'flex-1 px-4 py-2 rounded-lg',
+              'flex-1 px-6 py-3 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center space-x-2',
               isDeletingCategory
-                ? 'bg-gray-400 text-gray-600 cursor-not-allowed'
-                : 'bg-red-600 text-white hover:bg-red-700'
+                ? 'bg-gray-600/50 text-gray-400 cursor-not-allowed'
+                : 'bg-red-600 hover:bg-red-700 text-white shadow-lg hover:shadow-red-500/25 hover:scale-105'
             ]"
           >
-            {{ isDeletingCategory ? 'Deleting...' : 'Delete Category' }}
+            <svg v-if="isDeletingCategory" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            <span>{{ isDeletingCategory ? 'Deleting...' : 'Delete Category' }}</span>
           </button>
           <button
-            v-else-if="!categoryToDelete && selectedCategoryForDeletion"
-            @click="deleteSelectedCategory"
+            v-else-if="!categoryToDelete && selectedCategoryForDeletion && deletableCategories.length > 0"
+            @click="confirmDeleteSelectedCategory"
             :disabled="isDeletingCategory"
             :class="[
-              'flex-1 px-4 py-2 rounded-lg',
+              'flex-1 px-6 py-3 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center space-x-2',
               isDeletingCategory
-                ? 'bg-gray-400 text-gray-600 cursor-not-allowed'
-                : 'bg-red-600 text-white hover:bg-red-700'
+                ? 'bg-gray-600/50 text-gray-400 cursor-not-allowed'
+                : 'bg-red-600 hover:bg-red-700 text-white shadow-lg hover:shadow-red-500/25 hover:scale-105'
             ]"
           >
-            {{ isDeletingCategory ? 'Deleting...' : 'Delete Category' }}
+            <svg v-if="isDeletingCategory" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            <span>{{ isDeletingCategory ? 'Deleting...' : 'Delete Category' }}</span>
+          </button>
+        </div>
+
+        <!-- Keyboard Shortcuts Hint -->
+        <div class="mt-4 text-center">
+          <p class="text-xs text-gray-500">Press <kbd class="px-1 py-0.5 bg-gray-700 rounded text-xs">Enter</kbd> to confirm or <kbd class="px-1 py-0.5 bg-gray-700 rounded text-xs">Esc</kbd> to cancel</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div
+      v-if="showLogoutModal"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in"
+      @click="cancelLogout"
+    >
+      <div
+        class="modal-modern p-8 w-full max-w-md mx-4 animate-scale-in"
+        @click.stop
+      >
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-amber-500/20 rounded-xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+              </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-white">Confirm Logout</h3>
+          </div>
+          <button
+            @click="cancelLogout"
+            class="text-gray-400 hover:text-white p-2 rounded-full hover:bg-white/10 transition-all duration-200"
+          >
+            <X class="w-5 h-5" />
+          </button>
+        </div>
+
+        <div class="mb-8">
+          <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 mb-4">
+            <div class="flex items-start space-x-3">
+              <svg class="w-5 h-5 text-amber-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+              </svg>
+              <div>
+                <p class="text-amber-300 font-semibold">Are you sure you want to logout?</p>
+                <p class="text-amber-200 text-sm mt-1">
+                  Any unsaved changes will be lost and you'll need to log in again to continue.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex space-x-4">
+          <button
+            type="button"
+            @click="cancelLogout"
+            class="flex-1 btn-secondary"
+          >
+            Cancel
+          </button>
+          <button
+            @click="confirmLogout"
+            :disabled="isLoggingOut"
+            :class="[
+              'flex-1 px-6 py-3 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center space-x-2',
+              isLoggingOut
+                ? 'bg-gray-600/50 text-gray-400 cursor-not-allowed'
+                : 'bg-amber-600 hover:bg-amber-700 text-white shadow-lg hover:shadow-amber-500/25 hover:scale-105'
+            ]"
+          >
+            <svg v-if="isLoggingOut" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            <span>{{ isLoggingOut ? 'Logging out...' : 'Logout' }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Item Confirmation Modal -->
+    <div
+      v-if="showDeleteItemModal"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in"
+      @click="cancelDeleteItem"
+    >
+      <div
+        class="modal-modern p-8 w-full max-w-md mx-4 animate-scale-in"
+        @click.stop
+      >
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-red-500/20 rounded-xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+              </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-white">Delete Item</h3>
+          </div>
+          <button
+            @click="cancelDeleteItem"
+            class="text-gray-400 hover:text-white p-2 rounded-full hover:bg-white/10 transition-all duration-200"
+          >
+            <X class="w-5 h-5" />
+          </button>
+        </div>
+
+        <div class="mb-8" v-if="itemToDelete">
+          <!-- Item Info Card -->
+          <div class="bg-gray-800/50 border border-gray-700/50 rounded-xl p-4 mb-4">
+            <div class="flex items-center space-x-3 mb-3">
+              <div class="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center overflow-hidden">
+                <img
+                  :src="itemToDelete.images?.[0]?.url || '/placeholder.svg'"
+                  :alt="itemToDelete.name"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+              <div>
+                <p class="font-bold text-white text-lg">{{ itemToDelete.name }}</p>
+                <p class="text-sm text-gray-400">SKU: {{ itemToDelete.sku }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Warning Message -->
+          <div class="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-4">
+            <div class="flex items-start space-x-3">
+              <svg class="w-5 h-5 text-red-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+              </svg>
+              <div>
+                <p class="text-red-300 font-semibold">Danger Zone</p>
+                <p class="text-red-200 text-sm mt-1">
+                  You are about to permanently delete "<strong>{{ itemToDelete.name }}</strong>".
+                  This action cannot be undone and will remove the item from your inventory system.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex space-x-4">
+          <button
+            type="button"
+            @click="cancelDeleteItem"
+            class="flex-1 btn-secondary"
+          >
+            Cancel
+          </button>
+          <button
+            @click="confirmDeleteItem"
+            :disabled="isDeletingItem"
+            :class="[
+              'flex-1 px-6 py-3 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center space-x-2',
+              isDeletingItem
+                ? 'bg-gray-600/50 text-gray-400 cursor-not-allowed'
+                : 'bg-red-600 hover:bg-red-700 text-white shadow-lg hover:shadow-red-500/25 hover:scale-105'
+            ]"
+          >
+            <svg v-if="isDeletingItem" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            <span>{{ isDeletingItem ? 'Deleting...' : 'Delete Item' }}</span>
           </button>
         </div>
       </div>
@@ -1050,18 +1274,11 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { Package, Search, Plus, X, Shirt, Users, TrendingUp, AlertTriangle, Loader2 } from 'lucide-vue-next'
 
 // Authentication state
-const isAuthenticated = ref(false)
 const authToken = ref('')
 const user = ref(null)
 const isLoading = ref(false)
 const error = ref('')
 const success = ref('')
-
-// Login form state
-const loginEmail = ref('')
-const loginPassword = ref('')
-const loginError = ref('')
-const isLoggingIn = ref(false)
 
 // API base URL
 const API_BASE = '/api'
@@ -1074,7 +1291,11 @@ const sortOrder = ref('desc')
 const showAddModal = ref(false)
 const showEditModal = ref(false)
 const showAddCategoryModal = ref(false)
+const showLogoutModal = ref(false)
+const showDeleteItemModal = ref(false)
+const showUserDropdown = ref(false)
 const selectedItem = ref(null)
+const itemToDelete = ref(null)
 const editItem = ref(null)
 const currentPage = ref(1)
 const itemsPerPage = ref(10)
@@ -1091,32 +1312,32 @@ const stats = ref([
     value: '0',
     change: '0%',
     icon: Package,
-    bgColor: 'bg-blue-100',
-    iconColor: 'text-blue-600'
+    bgColor: 'bg-gradient-to-br from-blue-500/20 to-blue-600/30',
+    iconColor: 'text-blue-400'
   },
   {
     title: 'Low Stock',
     value: '0',
     change: '0%',
     icon: AlertTriangle,
-    bgColor: 'bg-yellow-100',
-    iconColor: 'text-yellow-600'
+    bgColor: 'bg-gradient-to-br from-amber-500/20 to-orange-600/30',
+    iconColor: 'text-amber-400'
   },
   {
     title: 'Categories',
     value: '0',
     change: '0%',
     icon: Users,
-    bgColor: 'bg-green-100',
-    iconColor: 'text-green-600'
+    bgColor: 'bg-gradient-to-br from-emerald-500/20 to-green-600/30',
+    iconColor: 'text-emerald-400'
   },
   {
     title: 'Total Value',
     value: '$0',
     change: '0%',
     icon: TrendingUp,
-    bgColor: 'bg-purple-100',
-    iconColor: 'text-purple-600'
+    bgColor: 'bg-gradient-to-br from-purple-500/20 to-pink-600/30',
+    iconColor: 'text-purple-400'
   }
 ])
 
@@ -1185,10 +1406,13 @@ const newCategory = ref({
   const categoryToDelete = ref(null)
   const selectedCategoryForDeletion = ref('')
   const isDeletingCategory = ref(false)
+  const deleteCategoryError = ref('')
 
-// User menu state
-  const showUserMenu = ref(false)
-  const isLoggingOut = ref(false)
+// Logout state
+const isLoggingOut = ref(false)
+
+// Delete item state
+const isDeletingItem = ref(false)
 
 // Image upload
  const selectedImageFile = ref(null)
@@ -1287,135 +1511,48 @@ const apiCall = async (endpoint, options = {}) => {
   }
 }
 
-// Authentication functions
-const login = async (email, password) => {
-  try {
-    const response = await fetch(`${API_BASE}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
-    })
+// Initialize authentication from localStorage
+const initializeAuth = () => {
+  const token = localStorage.getItem('authToken')
+  const userData = localStorage.getItem('user')
 
-    const data = await response.json()
-
-    if (!response.ok) {
-      throw new Error(data.message || 'Login failed')
-    }
-
-    // Debug: Log the full response to see the structure
-    console.log('=== LOGIN DEBUG ===')
-    console.log('Full login response:', data)
-    console.log('Response data type:', typeof data)
-    console.log('Response data keys:', Object.keys(data || {}))
-    console.log('Data.data exists:', !!data?.data)
-    console.log('Data.data type:', typeof data?.data)
-    console.log('Data.data keys:', Object.keys(data?.data || {}))
-
-    // The user data is at data.data, not data.data.user
-    // Note: password is not included in response for security (removed server-side)
-    const { accessToken, refreshToken, ...userData } = data.data
-
-    console.log('=== LOGIN DESTRUCTURE DEBUG ===')
-    console.log('Login response structure:', Object.keys(data.data))
-    console.log('User data extracted:', userData)
-    console.log('User data type:', typeof userData)
-    console.log('Access token exists:', !!accessToken)
-    console.log('Refresh token exists:', !!refreshToken)
-
-    authToken.value = accessToken
-    user.value = userData
-    isAuthenticated.value = true
-
-    console.log('User value after assignment:', user.value)
-    console.log('User role:', user.value?.role)
-    console.log('User name:', user.value?.name)
-
-    // Store token and user data in localStorage
-    localStorage.setItem('authToken', authToken.value)
-    localStorage.setItem('user', JSON.stringify(user.value))
-
-    return data
-  } catch (error) {
-    throw error
-  }
-}
-
-const handleLogin = async () => {
-  // Clear previous errors
-  loginError.value = ''
-
-  // Basic validation
-  if (!loginEmail.value || !loginPassword.value) {
-    loginError.value = 'Please enter both email and password'
-    return
-  }
-
-  if (!loginEmail.value.includes('@')) {
-    loginError.value = 'Please enter a valid email address'
-    return
-  }
-
-  try {
-    isLoggingIn.value = true
-
-    await login(loginEmail.value, loginPassword.value)
-
-    // Clear form
-    loginEmail.value = ''
-    loginPassword.value = ''
-
-    // Show loading state while initializing data
-    isLoading.value = true
-
-    // Load the inventory data after successful login
-    await initializeData()
-
-  } catch (error) {
-    console.error('Login failed:', error)
-    loginError.value = error.message || 'Login failed. Please check your credentials and try again.'
-  } finally {
-    isLoggingIn.value = false
-    isLoading.value = false
+  if (token && userData) {
+    authToken.value = token
+    user.value = JSON.parse(userData)
   }
 }
 
 const handleLogout = async () => {
-  // Close the dropdown menu
-  showUserMenu.value = false
+  // Show logout confirmation modal
+  showLogoutModal.value = true
+}
 
-  // Show confirmation dialog
-  if (!confirm('Are you sure you want to logout? Any unsaved changes will be lost.')) {
-    return
-  }
-
+const confirmLogout = async () => {
   try {
     isLoggingOut.value = true
-    error.value = ''
-    success.value = ''
 
     // Call logout API
     await apiCall('/auth/logout', { method: 'POST' })
 
-    // Show success message
-    success.value = 'Logged out successfully'
+    // Clear local state
+    authToken.value = ''
+    user.value = null
+    localStorage.removeItem('authToken')
+    localStorage.removeItem('user')
+    localStorage.removeItem('refreshToken')
 
-    // Small delay to show the success message
-    setTimeout(() => {
-      // Clear local state
-      authToken.value = ''
-      user.value = null
-      isAuthenticated.value = false
-      localStorage.removeItem('authToken')
-      localStorage.removeItem('user')
-      localStorage.removeItem('refreshToken')
+    // Close modal
+    showLogoutModal.value = false
 
-      // Clear success message
-      success.value = ''
-    }, 1000)
+    // Emit logout event to parent (app.vue)
+    emit('logout')
 
   } catch (error) {
     console.error('Logout failed:', error)
     error.value = 'Failed to logout. Please try again.'
+
+    // Close modal on error
+    showLogoutModal.value = false
 
     // Clear error after 5 seconds
     setTimeout(() => {
@@ -1426,22 +1563,17 @@ const handleLogout = async () => {
   }
 }
 
-// Close user menu when clicking outside
-const closeUserMenu = (event) => {
-  if (showUserMenu.value && !event.target.closest('.user-menu-container')) {
-    showUserMenu.value = false
-  }
+const cancelLogout = () => {
+  showLogoutModal.value = false
 }
 
-// Add click outside listener
-onMounted(() => {
-  document.addEventListener('click', closeUserMenu)
-})
+const toggleUserDropdown = () => {
+  showUserDropdown.value = !showUserDropdown.value
+}
 
-// Cleanup listener
-onUnmounted(() => {
-  document.removeEventListener('click', closeUserMenu)
-})
+// Define emits
+const emit = defineEmits(['logout'])
+
 
 const refreshToken = async () => {
   try {
@@ -1706,6 +1838,23 @@ const fetchStats = async () => {
 
 const createItem = async (itemData) => {
   try {
+    console.log('=== CLIENT CREATE ITEM DEBUG ===')
+    console.log('itemData being sent:', JSON.stringify(itemData, null, 2))
+    console.log('itemData types:', {
+      name: typeof itemData.name,
+      description: typeof itemData.description,
+      sku: typeof itemData.sku,
+      categoryId: typeof itemData.categoryId,
+      unit: typeof itemData.unit,
+      minStock: typeof itemData.minStock,
+      maxStock: typeof itemData.maxStock,
+      currentStock: typeof itemData.currentStock,
+      unitCost: typeof itemData.unitCost,
+      sellingPrice: typeof itemData.sellingPrice,
+      isActive: typeof itemData.isActive
+    })
+    console.log('=== CLIENT CREATE ITEM DEBUG END ===')
+
     isLoading.value = true
     const data = await apiCall('/items', {
       method: 'POST',
@@ -1929,91 +2078,17 @@ const deleteCategoryAPI = async (categoryId) => {
   }
 }
 
-// Initialize authentication and data
-const initializeAuth = async () => {
-  const token = localStorage.getItem('authToken')
-  const userData = localStorage.getItem('user')
-
-  // Load previous stats for percentage calculations
-  loadPreviousStats()
-
-  console.log('=== INITIALIZE AUTH START ===')
-  console.log('initializeAuth: token exists:', !!token)
-  console.log('initializeAuth: token value:', token ? '[TOKEN PRESENT]' : '[NO TOKEN]')
-  console.log('initializeAuth: userData exists:', !!userData)
-  console.log('initializeAuth: userData value:', userData)
-
-  if (token && userData && userData !== 'undefined' && userData !== 'null') {
-    try {
-      console.log('initializeAuth: Attempting to verify token with test API call')
-
-      // Verify token is still valid by making a test API call
-      const testResponse = await fetch(`${API_BASE}/categories`, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        }
-      })
-
-      console.log('initializeAuth: Test response status:', testResponse.status)
-      console.log('initializeAuth: Test response ok:', testResponse.ok)
-
-      if (testResponse.ok) {
-        const testData = await testResponse.json()
-        console.log('initializeAuth: Test response data:', testData)
-        authToken.value = token
-        user.value = JSON.parse(userData)
-        isAuthenticated.value = true
-        console.log('Authentication restored from localStorage successfully')
-        console.log('InitializeAuth: Restored user data:', user.value)
-        console.log('InitializeAuth: Restored user role:', user.value?.role)
-        console.log('InitializeAuth: Restored user email:', user.value?.email)
-        console.log('=== INITIALIZE AUTH END (SUCCESS) ===')
-      } else {
-        console.log('initializeAuth: Token verification failed, clearing localStorage')
-        const errorText = await testResponse.text()
-        console.log('initializeAuth: Error response:', errorText)
-        // Token is invalid, clear localStorage
-        localStorage.removeItem('authToken')
-        localStorage.removeItem('user')
-        console.log('Invalid token found, cleared localStorage')
-        console.log('=== INITIALIZE AUTH END (FAILED) ===')
-      }
-    } catch (error) {
-      console.error('Error verifying token:', error)
-      console.error('Error details:', {
-        message: error?.message,
-        stack: error?.stack
-      })
-      // Token is invalid, clear localStorage
-      localStorage.removeItem('authToken')
-      localStorage.removeItem('user')
-      console.log('=== INITIALIZE AUTH END (ERROR) ===')
-    }
-  } else if (token || userData) {
-    console.log('initializeAuth: Clearing corrupted data')
-    // Clear corrupted data
-    localStorage.removeItem('authToken')
-    localStorage.removeItem('user')
-    console.log('=== INITIALIZE AUTH END (CORRUPTED) ===')
-  } else {
-    console.log('initializeAuth: No existing authentication data found')
-    console.log('=== INITIALIZE AUTH END (NO DATA) ===')
-  }
-}
 
 const initializeData = async () => {
-  if (isAuthenticated.value) {
-    try {
-      await Promise.all([
-        fetchCategories(),
-        fetchItems(),
-        fetchStats()
-      ])
-    } catch (error) {
-      console.error('Failed to initialize data:', error)
-      error.value = 'Failed to load initial data'
-    }
+  try {
+    await Promise.all([
+      fetchCategories(),
+      fetchItems(),
+      fetchStats()
+    ])
+  } catch (error) {
+    console.error('Failed to initialize data:', error)
+    error.value = 'Failed to load initial data'
   }
 }
 
@@ -2038,15 +2113,30 @@ const initializeData = async () => {
  })
 
 // Lifecycle
- onMounted(async () => {
-   await initializeAuth()
-   await initializeData()
- })
+onMounted(async () => {
+  await initializeAuth()
+  await initializeData()
+
+  // Add click outside handler for dropdown
+  const handleClickOutside = (event) => {
+    const dropdown = event.target.closest('.relative')
+    if (!dropdown) {
+      showUserDropdown.value = false
+    }
+  }
+
+  document.addEventListener('click', handleClickOutside)
+  onUnmounted(() => {
+    document.removeEventListener('click', handleClickOutside)
+  })
+})
 
 // Computed properties
 const filteredItems = computed(() => {
   return items.value
 })
+
+const isAuthenticated = computed(() => !!user.value)
 
 // Role-based computed properties
 const isAdmin = computed(() => user.value?.role === 'admin')
@@ -2066,6 +2156,10 @@ const categoryOptions = computed(() => {
   return options
 })
 
+const deletableCategories = computed(() => {
+  return categories.value.filter(category => category._count?.items === 0)
+})
+
 const unitOptions = computed(() => [
   { value: 'piece', label: 'Piece' },
   { value: 'kg', label: 'Kilogram' },
@@ -2077,6 +2171,45 @@ const unitOptions = computed(() => [
 
 // Methods
 const addNewItem = async () => {
+  // Clear any previous error
+  error.value = ''
+
+  // Validate required fields
+  if (!newItem.value.name || !newItem.value.name.trim()) {
+    error.value = 'Item name is required'
+    return
+  }
+
+  if (!newItem.value.categoryId) {
+    error.value = 'Category is required'
+    return
+  }
+
+  if (!newItem.value.unit) {
+    error.value = 'Unit is required'
+    return
+  }
+
+  if (!newItem.value.unitCost || newItem.value.unitCost <= 0) {
+    error.value = 'Unit cost must be a positive number'
+    return
+  }
+
+  if (!newItem.value.sellingPrice || newItem.value.sellingPrice <= 0) {
+    error.value = 'Selling price must be a positive number'
+    return
+  }
+
+  if (newItem.value.currentStock < 0) {
+    error.value = 'Current stock cannot be negative'
+    return
+  }
+
+  if (newItem.value.minStock < 0) {
+    error.value = 'Minimum stock cannot be negative'
+    return
+  }
+
   // Prevent submission if there's a SKU error
   if (skuError.value) {
     console.log('Cannot submit form: SKU validation error exists')
@@ -2197,11 +2330,20 @@ const deleteCategory = async () => {
     console.log('deleteCategory: categoryToDelete.value at access time:', categoryToDelete.value)
     console.log('deleteCategory: Deleting category:', categoryToDelete.value.name)
     console.log('deleteCategory: Category ID:', categoryToDelete.value.id)
+    console.log('deleteCategory: Category has items:', categoryToDelete.value._count?.items || 0)
+
+    // Clear any previous error
+    deleteCategoryError.value = ''
 
     await deleteCategoryAPI(categoryToDelete.value.id)
 
     // Store the category name before clearing the reference
     const deletedCategoryName = categoryToDelete.value.name
+
+    console.log('deleteCategory: API call successful, category deleted')
+
+    // Show success message
+    success.value = `Category "${deletedCategoryName}" has been successfully deleted`
 
     // Close modal
     showDeleteCategoryModal.value = false
@@ -2220,17 +2362,22 @@ const deleteCategory = async () => {
       await fetchItems(1, searchQuery.value, selectedCategory.value)
     }
 
+    // Clear success message after 3 seconds
+    setTimeout(() => {
+      success.value = ''
+    }, 3000)
+
     console.log('=== DELETE CATEGORY END (SUCCESS) ===')
   } catch (error) {
     console.error('=== DELETE CATEGORY ERROR ===')
     console.error('Failed to delete category:', error)
+    console.error('Error type:', error.constructor.name)
+    console.error('Error message:', error.message)
+    console.error('Error status:', error?.status || error?.statusCode)
+    console.error('Error data:', error?.data)
 
-    // Show error message to user
-    error.value = error.message || 'Failed to delete category'
-
-    // Close modal on error
-    showDeleteCategoryModal.value = false
-    categoryToDelete.value = null
+    // Show error message in modal (don't close modal)
+    deleteCategoryError.value = error.message || 'Failed to delete category'
 
     console.log('=== DELETE CATEGORY END (ERROR) ===')
   }
@@ -2278,6 +2425,29 @@ const deleteSelectedCategory = async () => {
   console.log('deleteSelectedCategory: About to call deleteCategory()')
   await deleteCategory()
   console.log('=== DELETE SELECTED CATEGORY DEBUG END ===')
+}
+
+const closeDeleteCategoryModal = () => {
+  showDeleteCategoryModal.value = false
+  categoryToDelete.value = null
+  selectedCategoryForDeletion.value = ''
+  deleteCategoryError.value = ''
+}
+
+const handleEnterKey = () => {
+  if (categoryToDelete.value && categoryToDelete.value._count?.items === 0) {
+    confirmDeleteCategory()
+  } else if (!categoryToDelete.value && selectedCategoryForDeletion.value && deletableCategories.value.length > 0) {
+    confirmDeleteSelectedCategory()
+  }
+}
+
+const confirmDeleteCategory = async () => {
+  await deleteCategory()
+}
+
+const confirmDeleteSelectedCategory = async () => {
+  await deleteSelectedCategory()
 }
 
 const openItemDetail = (item) => {
@@ -2365,40 +2535,55 @@ const updateItem = async () => {
 }
 
 const deleteItem = async (item) => {
-  if (confirm(`Are you sure you want to delete "${item.name}"? This action cannot be undone.`)) {
-    try {
-      console.log('=== DELETE ITEM START ===')
-      console.log('deleteItem: Deleting item:', item.name, 'ID:', item.id)
+  itemToDelete.value = item
+  showDeleteItemModal.value = true
+}
 
-      await deleteItemAPI(item.id)
+const confirmDeleteItem = async () => {
+  if (!itemToDelete.value) return
 
-      // Close the item detail modal
-      selectedItem.value = null
+  try {
+    isDeletingItem.value = true
+    console.log('=== DELETE ITEM START ===')
+    console.log('confirmDeleteItem: Deleting item:', itemToDelete.value.name, 'ID:', itemToDelete.value.id)
 
-      // Show success message
-      success.value = `"${item.name}" has been successfully deleted`
-      console.log('=== DELETE ITEM END (SUCCESS) ===')
-      console.log('Item deleted successfully, modal closed')
+    await deleteItemAPI(itemToDelete.value.id)
 
-      // Clear success message after 3 seconds
-      setTimeout(() => {
-        success.value = ''
-      }, 3000)
-    } catch (error) {
-      console.error('=== DELETE ITEM ERROR ===')
-      console.error('Failed to delete item:', error)
+    // Close both modals
+    showDeleteItemModal.value = false
+    selectedItem.value = null
+    itemToDelete.value = null
 
-      // Show error message to user
-      error.value = error.message || 'Failed to delete item'
+    // Show success message
+    success.value = `"${itemToDelete.value.name}" has been successfully deleted`
+    console.log('=== DELETE ITEM END (SUCCESS) ===')
+    console.log('Item deleted successfully, modals closed')
 
-      // Clear error after 5 seconds
-      setTimeout(() => {
-        error.value = ''
-      }, 5000)
+    // Clear success message after 3 seconds
+    setTimeout(() => {
+      success.value = ''
+    }, 3000)
+  } catch (error) {
+    console.error('=== DELETE ITEM ERROR ===')
+    console.error('Failed to delete item:', error)
 
-      console.log('=== DELETE ITEM END (ERROR) ===')
-    }
+    // Show error message to user
+    error.value = error.message || 'Failed to delete item'
+
+    // Clear error after 5 seconds
+    setTimeout(() => {
+      error.value = ''
+    }, 5000)
+
+    console.log('=== DELETE ITEM END (ERROR) ===')
+  } finally {
+    isDeletingItem.value = false
   }
+}
+
+const cancelDeleteItem = () => {
+  showDeleteItemModal.value = false
+  itemToDelete.value = null
 }
 
 const handleSearch = async () => {
@@ -2516,5 +2701,24 @@ const resetImageUpload = () => {
 </script>
 
 <style scoped>
-/* Additional custom styles if needed */
+/* File input styling to match dark theme */
+input[type="file"] {
+  color: white;
+}
+
+input[type="file"]::-webkit-file-upload-button {
+  background: #7c3aed; /* purple-600 */
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+input[type="file"]::-webkit-file-upload-button:hover {
+  background: #6d28d9; /* purple-700 */
+}
 </style>
