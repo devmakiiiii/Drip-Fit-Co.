@@ -26,39 +26,6 @@ async function seedDatabase() {
 
     console.log('✅ Admin user created:', adminUser.email);
 
-    // Create some sample categories
-    const categories = await Promise.all([
-      prisma.category.upsert({
-        where: { name: 'Men\'s Clothing' },
-        update: {},
-        create: {
-          name: 'Men\'s Clothing',
-          description: 'Clothing and apparel for men',
-          isActive: true,
-        },
-      }),
-      prisma.category.upsert({
-        where: { name: 'Women\'s Clothing' },
-        update: {},
-        create: {
-          name: 'Women\'s Clothing',
-          description: 'Clothing and apparel for women',
-          isActive: true,
-        },
-      }),
-      prisma.category.upsert({
-        where: { name: 'Children\'s Clothing' },
-        update: {},
-        create: {
-          name: 'Children\'s Clothing',
-          description: 'Clothing and apparel for children',
-          isActive: true,
-        },
-      }),
-    ]);
-
-    console.log('✅ Sample categories created:', categories.length);
-
     // Verify the user was created
     const verifyUser = await prisma.user.findUnique({
       where: { email: 'admin@example.com' }
