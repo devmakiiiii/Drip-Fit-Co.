@@ -175,21 +175,11 @@ export default defineEventHandler(async (event) => {
         console.log('Detected serverless environment, using alternative storage approach')
         console.log('Base directory:', baseDir)
 
-        // Try to create the full path step by step
-        const dirs = ['public', 'public/images', 'public/images/products']
-        for (const dir of dirs) {
-          const fullPath = join(baseDir, dir)
-          try {
-            await import('fs').then(fs => fs.promises.mkdir(fullPath, { recursive: true }))
-            console.log(`Directory created: ${fullPath}`)
-          } catch (dirError) {
-            console.warn(`Could not create directory ${fullPath}:`, dirError instanceof Error ? dirError.message : String(dirError))
-            // Continue trying - some directories might already exist
-          }
-        }
-
-        uploadDir = join(baseDir, 'public', 'images', 'products')
-        console.log('Final upload directory:', uploadDir)
+        // In serverless environments, we can't write to the filesystem
+        // We need to use cloud storage (Cloudinary) or return an error
+        console.log('Serverless environment detected - cannot write to local filesystem')
+        console.log('Cloudinary not configured, cannot upload images in serverless environment')
+        throw new AppError('Image upload not supported in current environment. Please configure Cloudinary for cloud storage.', 500)
       } else {
         // Local development - ensure upload directory exists
         uploadDir = join(process.cwd(), 'public', 'images', 'products')
