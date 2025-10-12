@@ -165,34 +165,17 @@ export default defineEventHandler(async (event) => {
       // Local storage only
       console.log('Cloudinary not configured, using local storage')
 
-      // For Vercel serverless, we need to use a different approach
-      // Check if we're in a serverless environment
-      const isServerless = process.env.VERCEL || process.env.LAMBDA_TASK_ROOT || !process.cwd().includes('htdocs')
-      const baseDir = process.cwd()
-      let uploadDir: string
+      // Local development - ensure upload directory exists
+      const uploadDir = join(process.cwd(), 'public', 'images', 'products')
+      console.log('Upload directory:', uploadDir)
 
-      if (isServerless) {
-        console.log('Detected serverless environment, using alternative storage approach')
-        console.log('Base directory:', baseDir)
-
-        // In serverless environments, we can't write to the filesystem
-        // We need to use cloud storage (Cloudinary) or return an error
-        console.log('Serverless environment detected - cannot write to local filesystem')
-        console.log('Cloudinary not configured, cannot upload images in serverless environment')
-        throw new AppError('Image upload not supported in current environment. Please configure Cloudinary for cloud storage.', 500)
-      } else {
-        // Local development - ensure upload directory exists
-        uploadDir = join(process.cwd(), 'public', 'images', 'products')
-        console.log('Upload directory:', uploadDir)
-
-        // Create directory if it doesn't exist
-        try {
-          await import('fs').then(fs => fs.promises.mkdir(uploadDir, { recursive: true }))
-          console.log('Upload directory created/verified')
-        } catch (dirError) {
-          console.error('Error creating upload directory:', dirError)
-          throw new AppError('Failed to create upload directory', 500)
-        }
+      // Create directory if it doesn't exist
+      try {
+        await import('fs').then(fs => fs.promises.mkdir(uploadDir, { recursive: true }))
+        console.log('Upload directory created/verified')
+      } catch (dirError) {
+        console.error('Error creating upload directory:', dirError)
+        throw new AppError('Failed to create upload directory', 500)
       }
 
       const fileExtension = file.filename.split('.').pop()
