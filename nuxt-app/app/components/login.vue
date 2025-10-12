@@ -28,7 +28,7 @@
               type="email"
               required
               placeholder="Enter your email"
-              class="input-modern focus:ring-accent-400 w-full text-gray-900"
+              class="w-full px-4 py-3 border border-gray-300 rounded-xl bg-white text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-all duration-200"
               :disabled="isLoggingIn"
             />
           </div>
@@ -40,7 +40,7 @@
               type="password"
               required
               placeholder="Enter your password"
-              class="input-modern focus:ring-accent-400 w-full text-gray-900"
+              class="w-full px-4 py-3 border border-gray-300 rounded-xl bg-white text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-all duration-200"
               :disabled="isLoggingIn"
             />
           </div>
