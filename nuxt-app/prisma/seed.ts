@@ -48,39 +48,6 @@ async function main() {
 
   console.log('✅ Users created:', users.map(u => u.email))
 
-  // Create some sample categories
-  const categories = await Promise.all([
-    prisma.category.upsert({
-      where: { name: 'Men\'s Clothing' },
-      update: {},
-      create: {
-        name: 'Men\'s Clothing',
-        description: 'Clothing and apparel for men',
-        isActive: true,
-      },
-    }),
-    prisma.category.upsert({
-      where: { name: 'Women\'s Clothing' },
-      update: {},
-      create: {
-        name: 'Women\'s Clothing',
-        description: 'Clothing and apparel for women',
-        isActive: true,
-      },
-    }),
-    prisma.category.upsert({
-      where: { name: 'Children\'s Clothing' },
-      update: {},
-      create: {
-        name: 'Children\'s Clothing',
-        description: 'Clothing and apparel for children',
-        isActive: true,
-      },
-    }),
-  ])
-
-  console.log('✅ Sample categories created:', categories.length)
-
   console.log('🎉 Database seeded successfully!')
 }
 
