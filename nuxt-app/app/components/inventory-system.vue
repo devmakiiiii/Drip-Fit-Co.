@@ -2096,6 +2096,14 @@ const clearPreviousStats = () => {
 
 // API functions
 const apiCall = async (endpoint, options = {}) => {
+  console.log('=== API CALL DEBUG ===')
+  console.log('Endpoint:', endpoint)
+  console.log('Method:', options.method || 'GET')
+  console.log('Has authToken:', !!authToken.value)
+  console.log('authToken length:', authToken.value?.length || 0)
+  console.log('user:', user.value)
+  console.log('isAuthenticated:', isAuthenticated.value)
+
   const config = {
     headers: {
       'Content-Type': 'application/json',
@@ -2104,22 +2112,85 @@ const apiCall = async (endpoint, options = {}) => {
     ...options
   }
 
+  console.log('Request headers:', config.headers)
+
   try {
     const data = await $fetch(`${API_BASE}${endpoint}`, config)
+    console.log('API call successful for:', endpoint)
     return data
   } catch (error) {
+    console.error('=== API CALL ERROR ===')
+    console.error('Endpoint:', endpoint)
+    console.error('Error status:', error?.status || error?.statusCode)
+    console.error('Error message:', error?.message)
+    console.error('Error data:', error?.data)
+
+    // If unauthorized, try to refresh token
+    if (error?.status === 401 || error?.statusCode === 401) {
+      console.log('401 error detected, attempting token refresh...')
+      try {
+        await refreshToken()
+        console.log('Token refreshed, retrying original request...')
+
+        // Retry the original request with new token
+        const retryConfig = {
+          headers: {
+            'Content-Type': 'application/json',
+            ...(authToken.value && { Authorization: `Bearer ${authToken.value}` })
+          },
+          ...options
+        }
+        const retryData = await $fetch(`${API_BASE}${endpoint}`, retryConfig)
+        console.log('Retry successful for:', endpoint)
+        return retryData
+      } catch (refreshError) {
+        console.error('Token refresh failed:', refreshError)
+        // Clear auth state and redirect to login
+        authToken.value = ''
+        user.value = null
+        localStorage.removeItem('authToken')
+        localStorage.removeItem('user')
+        localStorage.removeItem('refreshToken')
+        throw refreshError
+      }
+    }
+
     throw error
   }
 }
 
 // Initialize authentication from localStorage
 const initializeAuth = () => {
+  console.log('=== INITIALIZE AUTH DEBUG ===')
   const token = localStorage.getItem('authToken')
   const userData = localStorage.getItem('user')
+  const refreshTokenData = localStorage.getItem('refreshToken')
+
+  console.log('Stored authToken exists:', !!token)
+  console.log('Stored userData exists:', !!userData)
+  console.log('Stored refreshToken exists:', !!refreshTokenData)
+
+  if (token) {
+    console.log('authToken length:', token.length)
+    console.log('authToken starts with:', token.substring(0, 20) + '...')
+  }
+
+  if (userData) {
+    try {
+      const parsedUser = JSON.parse(userData)
+      console.log('Parsed user:', parsedUser)
+      user.value = parsedUser
+    } catch (error) {
+      console.error('Failed to parse user data:', error)
+      localStorage.removeItem('user')
+    }
+  }
 
   if (token && userData) {
     authToken.value = token
-    user.value = JSON.parse(userData)
+    console.log('Authentication initialized successfully')
+  } else {
+    console.log('Authentication not initialized - missing token or user data')
   }
 }
 
@@ -2185,24 +2256,45 @@ const emit = defineEmits(['logout'])
 
 
 const refreshToken = async () => {
+  console.log('=== REFRESH TOKEN DEBUG ===')
+  const storedRefreshToken = localStorage.getItem('refreshToken')
+  console.log('Stored refreshToken exists:', !!storedRefreshToken)
+  console.log('Stored refreshToken length:', storedRefreshToken?.length || 0)
+
+  if (!storedRefreshToken) {
+    console.error('No refresh token found in localStorage')
+    throw new Error('No refresh token available')
+  }
+
   try {
+    console.log('Making refresh token request...')
     const response = await fetch(`${API_BASE}/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken: localStorage.getItem('refreshToken') })
+      body: JSON.stringify({ refreshToken: storedRefreshToken })
     })
 
+    console.log('Refresh response status:', response.status)
     const data = await response.json()
+    console.log('Refresh response data:', data)
 
     if (!response.ok) {
+      console.error('Refresh token request failed:', response.status, data)
       throw new Error('Token refresh failed')
+    }
+
+    if (!data.data?.accessToken) {
+      console.error('No access token in refresh response:', data)
+      throw new Error('Invalid refresh response')
     }
 
     authToken.value = data.data.accessToken
     localStorage.setItem('authToken', authToken.value)
+    console.log('Token refreshed successfully')
 
     return data
   } catch (error) {
+    console.error('Refresh token error:', error)
     await logout()
     throw error
   }

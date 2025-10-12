@@ -14,6 +14,10 @@ const CLOUDINARY_API_SECRET = process.env.CLOUDINARY_API_SECRET || ''
 // Check if Cloudinary is configured
 const isCloudinaryConfigured = CLOUDINARY_CLOUD_NAME && CLOUDINARY_API_KEY && CLOUDINARY_API_SECRET
 
+// Environment detection
+const isServerless = process.env.VERCEL || process.env.VERCEL_ENV || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT || false
+const baseDir = process.cwd()
+
 // Cloudinary upload function
 const uploadToCloudinary = async (fileBuffer: Buffer, filename: string): Promise<string> => {
   if (!isCloudinaryConfigured) {
@@ -35,7 +39,10 @@ const uploadToCloudinary = async (fileBuffer: Buffer, filename: string): Promise
   formData.append('api_key', CLOUDINARY_API_KEY)
   formData.append('signature', signature)
 
-  const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+  const cloudinaryUrl = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`
+  console.log('Cloudinary upload URL:', cloudinaryUrl)
+
+  const response = await fetch(cloudinaryUrl, {
     method: 'POST',
     body: formData
   })
@@ -106,8 +113,27 @@ export default defineEventHandler(async (event) => {
     let imageUrl: string
 
     console.log('Cloudinary configured:', isCloudinaryConfigured)
+    console.log('Running in serverless environment:', isServerless)
+    console.log('Cloudinary env vars:', {
+      CLOUD_NAME: !!process.env.CLOUDINARY_CLOUD_NAME,
+      API_KEY: !!process.env.CLOUDINARY_API_KEY,
+      API_SECRET: !!process.env.CLOUDINARY_API_SECRET
+    })
+    console.log('Environment variables check:', {
+      VERCEL: process.env.VERCEL,
+      VERCEL_ENV: process.env.VERCEL_ENV,
+      NETLIFY: process.env.NETLIFY,
+      AWS_LAMBDA_FUNCTION_NAME: process.env.AWS_LAMBDA_FUNCTION_NAME,
+      LAMBDA_TASK_ROOT: process.env.LAMBDA_TASK_ROOT
+    })
 
-    // Try cloud storage first, fallback to local storage
+    // In serverless environments, only Cloudinary is supported
+    if (isServerless && !isCloudinaryConfigured) {
+      console.error('Serverless environment detected but Cloudinary not configured')
+      throw new AppError('Image upload not supported in serverless environment. Please configure Cloudinary.', 500)
+    }
+
+    // Try cloud storage first, fallback to local storage (only in non-serverless)
     if (isCloudinaryConfigured) {
       try {
         console.log('Attempting Cloudinary upload...')
@@ -115,18 +141,15 @@ export default defineEventHandler(async (event) => {
         console.log('Image uploaded to Cloudinary successfully:', imageUrl)
       } catch (cloudError) {
         console.error('Cloudinary upload failed:', cloudError)
+        if (isServerless) {
+          console.error('Cloudinary failed in serverless environment, no fallback available')
+          throw new AppError('Cloudinary upload failed and local storage not available in serverless environment', 500)
+        }
         console.warn('Cloudinary upload failed, falling back to local storage')
-        // Fallback to local storage
+        // Fallback to local storage (only possible in non-serverless)
         const fileExtension = file.filename.split('.').pop()
         const uniqueFilename = `${randomUUID()}.${fileExtension}`
-        let uploadDir: string
-  
-        if (isServerless) {
-          uploadDir = join(baseDir, 'public', 'images', 'products')
-        } else {
-          uploadDir = join(process.cwd(), 'public', 'images', 'products')
-        }
-  
+        const uploadDir = join(process.cwd(), 'public', 'images', 'products')
         const filePath = join(uploadDir, uniqueFilename)
 
         console.log('Upload directory for fallback:', uploadDir)
@@ -162,7 +185,12 @@ export default defineEventHandler(async (event) => {
         console.log('Image saved locally:', imageUrl)
       }
     } else {
-      // Local storage only
+      // Local storage only (only in non-serverless environments)
+      if (isServerless) {
+        console.error('Attempting local storage in serverless environment')
+        throw new AppError('Local storage not supported in serverless environment. Please configure Cloudinary.', 500)
+      }
+
       console.log('Cloudinary not configured, using local storage')
 
       // Local development - ensure upload directory exists
