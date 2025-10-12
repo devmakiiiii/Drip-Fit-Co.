@@ -729,10 +729,11 @@
             <div class="space-y-2">
               <input
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/gif,image/webp"
                 @change="handleImageSelect"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-accent-500 focus:border-transparent"
               />
+              <p class="text-xs text-gray-400">Supported formats: JPEG, PNG, GIF, WebP (max 5MB)</p>
               <div v-if="imagePreview" class="relative">
                 <img
                   :src="imagePreview"
@@ -745,6 +746,9 @@
                 >
                   ×
                 </button>
+              </div>
+              <div v-if="isUploadingImage" class="text-sm text-blue-400">
+                Uploading image...
               </div>
             </div>
           </div>
@@ -1025,10 +1029,11 @@
             <div class="space-y-2">
               <input
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/gif,image/webp"
                 @change="handleImageSelect"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-accent-500 focus:border-transparent"
               />
+              <p class="text-xs text-gray-400">Supported formats: JPEG, PNG, GIF, WebP (max 5MB)</p>
               <div v-if="imagePreview" class="relative">
                 <img
                   :src="imagePreview"
@@ -1049,6 +1054,9 @@
                   class="w-32 h-32 object-cover rounded-lg border border-gray-300"
                 />
                 <span class="text-xs text-gray-500">Current image</span>
+              </div>
+              <div v-if="isUploadingImage" class="text-sm text-blue-400">
+                Uploading image...
               </div>
             </div>
           </div>
@@ -3047,10 +3055,14 @@ const addNewItem = async () => {
     if (selectedImageFile.value) {
       try {
         await uploadImage(itemData.id)
+        success.value = 'Item and image uploaded successfully!'
       } catch (imageError) {
         console.error('Image upload failed:', imageError)
+        error.value = 'Item created but image upload failed. You can try uploading the image later.'
         // Don't fail the whole operation if image upload fails
       }
+    } else {
+      success.value = 'Item added successfully!'
     }
 
     // Reset form
@@ -3389,10 +3401,14 @@ const updateItem = async () => {
     if (selectedImageFile.value) {
       try {
         await uploadImage(selectedItem.value.id)
+        success.value = 'Item and image updated successfully!'
       } catch (imageError) {
         console.error('Image upload failed:', imageError)
+        error.value = 'Item updated but image upload failed. You can try uploading the image later.'
         // Don't fail the whole operation if image upload fails
       }
+    } else {
+      success.value = 'Item updated successfully!'
     }
 
     resetImageUpload()
@@ -3554,38 +3570,32 @@ const uploadImage = async (itemId) => {
   try {
     isUploadingImage.value = true
 
-    // Convert image to base64 for demo purposes
-    // In a real application, you would upload to a cloud storage service
-    const reader = new FileReader()
-    return new Promise((resolve) => {
-      reader.onload = async (e) => {
-        const base64Image = e.target.result
+    // Create FormData for file upload
+    const formData = new FormData()
+    formData.append('image', selectedImageFile.value)
+    formData.append('alt', newItem.value.name || 'Item image')
+    formData.append('isPrimary', 'true')
+    formData.append('sortOrder', '0')
 
-        const response = await fetch(`${API_BASE}/items/${itemId}/images`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${authToken.value}`
-          },
-          body: JSON.stringify({
-            url: base64Image,
-            alt: newItem.value.name || 'Item image',
-            isPrimary: true,
-            sortOrder: 0
-          })
-        })
-
-        const data = await response.json()
-        if (!response.ok) {
-          throw new Error(data.message || 'Image upload failed')
-        }
-
-        resolve(data.data)
-      }
-      reader.readAsDataURL(selectedImageFile.value)
+    const response = await fetch(`${API_BASE}/items/${itemId}/images`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${authToken.value}`
+        // Don't set Content-Type, let browser set it with boundary for FormData
+      },
+      body: formData
     })
+
+    const data = await response.json()
+    if (!response.ok) {
+      throw new Error(data.message || 'Image upload failed')
+    }
+
+    return data.data
   } catch (error) {
     console.error('Image upload failed:', error)
+    // Show error to user
+    error.value = error.message || 'Failed to upload image'
     throw error
   } finally {
     isUploadingImage.value = false
