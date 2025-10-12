@@ -7,7 +7,7 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "if [ -z \"$VERCEL\" ]; then nuxt prepare; fi"
+    "postinstall": "node -e \"if (!process.env.VERCEL) require('child_process').execSync('npx nuxt prepare', { stdio: 'inherit' })\""
   },
   "dependencies": {
     "@prisma/client": "^6.16.2",
