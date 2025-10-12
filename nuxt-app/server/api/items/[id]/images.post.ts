@@ -122,6 +122,17 @@ export default defineEventHandler(async (event) => {
         const uploadDir = join(process.cwd(), 'public', 'images', 'products')
         const filePath = join(uploadDir, uniqueFilename)
 
+        console.log('Upload directory for fallback:', uploadDir)
+
+        // Create directory if it doesn't exist
+        try {
+          await import('fs').then(fs => fs.promises.mkdir(uploadDir, { recursive: true }))
+          console.log('Upload directory created/verified for fallback')
+        } catch (dirError) {
+          console.error('Error creating upload directory for fallback:', dirError)
+          throw new AppError('Failed to create upload directory', 500)
+        }
+
         console.log('Saving to local storage:', filePath)
         // Save file to disk
         const writeStream = createWriteStream(filePath)
@@ -146,9 +157,22 @@ export default defineEventHandler(async (event) => {
     } else {
       // Local storage only
       console.log('Cloudinary not configured, using local storage')
+
+      // Ensure upload directory exists
+      const uploadDir = join(process.cwd(), 'public', 'images', 'products')
+      console.log('Upload directory:', uploadDir)
+
+      // Create directory if it doesn't exist
+      try {
+        await import('fs').then(fs => fs.promises.mkdir(uploadDir, { recursive: true }))
+        console.log('Upload directory created/verified')
+      } catch (dirError) {
+        console.error('Error creating upload directory:', dirError)
+        throw new AppError('Failed to create upload directory', 500)
+      }
+
       const fileExtension = file.filename.split('.').pop()
       const uniqueFilename = `${randomUUID()}.${fileExtension}`
-      const uploadDir = join(process.cwd(), 'public', 'images', 'products')
       const filePath = join(uploadDir, uniqueFilename)
 
       console.log('Saving to local storage:', filePath)
