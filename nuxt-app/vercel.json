@@ -1,7 +1,7 @@
 {
   "buildCommand": "npx prisma generate && npm run build",
   "outputDirectory": ".output",
-  "framework": "nuxt",
+  "framework": "nuxtjs",
   "functions": {
     "server/api/**/*.ts": {
       "runtime": "@vercel/node"
