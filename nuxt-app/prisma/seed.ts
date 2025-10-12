@@ -7,22 +7,46 @@ const prisma = new PrismaClient()
 async function main() {
   console.log('🌱 Seeding database...')
 
-  // Create default admin user
+  // Create default users
   const hashedPassword = await hashPassword('password')
 
-  const adminUser = await prisma.user.upsert({
-    where: { email: 'admin@example.com' },
-    update: {},
-    create: {
-      email: 'admin@example.com',
-      password: hashedPassword,
-      name: 'Admin User',
-      role: 'admin',
-      isActive: true,
-    },
-  })
+  const users = await Promise.all([
+    prisma.user.upsert({
+      where: { email: 'admin@example.com' },
+      update: {},
+      create: {
+        email: 'admin@example.com',
+        password: hashedPassword,
+        name: 'Admin User',
+        role: 'admin',
+        isActive: true,
+      },
+    }),
+    prisma.user.upsert({
+      where: { email: 'manager@example.com' },
+      update: {},
+      create: {
+        email: 'manager@example.com',
+        password: hashedPassword,
+        name: 'Manager User',
+        role: 'manager',
+        isActive: true,
+      },
+    }),
+    prisma.user.upsert({
+      where: { email: 'user@example.com' },
+      update: {},
+      create: {
+        email: 'user@example.com',
+        password: hashedPassword,
+        name: 'Regular User',
+        role: 'user',
+        isActive: true,
+      },
+    }),
+  ])
 
-  console.log('✅ Admin user created:', adminUser.email)
+  console.log('✅ Users created:', users.map(u => u.email))
 
   // Create some sample categories
   const categories = await Promise.all([
