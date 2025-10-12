@@ -119,7 +119,14 @@ export default defineEventHandler(async (event) => {
         // Fallback to local storage
         const fileExtension = file.filename.split('.').pop()
         const uniqueFilename = `${randomUUID()}.${fileExtension}`
-        const uploadDir = join(process.cwd(), 'public', 'images', 'products')
+        let uploadDir: string
+  
+        if (isServerless) {
+          uploadDir = join(baseDir, 'public', 'images', 'products')
+        } else {
+          uploadDir = join(process.cwd(), 'public', 'images', 'products')
+        }
+  
         const filePath = join(uploadDir, uniqueFilename)
 
         console.log('Upload directory for fallback:', uploadDir)
@@ -158,17 +165,44 @@ export default defineEventHandler(async (event) => {
       // Local storage only
       console.log('Cloudinary not configured, using local storage')
 
-      // Ensure upload directory exists
-      const uploadDir = join(process.cwd(), 'public', 'images', 'products')
-      console.log('Upload directory:', uploadDir)
+      // For Vercel serverless, we need to use a different approach
+      // Check if we're in a serverless environment
+      const isServerless = process.env.VERCEL || process.env.LAMBDA_TASK_ROOT || !process.cwd().includes('htdocs')
+      const baseDir = process.cwd()
+      let uploadDir: string
 
-      // Create directory if it doesn't exist
-      try {
-        await import('fs').then(fs => fs.promises.mkdir(uploadDir, { recursive: true }))
-        console.log('Upload directory created/verified')
-      } catch (dirError) {
-        console.error('Error creating upload directory:', dirError)
-        throw new AppError('Failed to create upload directory', 500)
+      if (isServerless) {
+        console.log('Detected serverless environment, using alternative storage approach')
+        console.log('Base directory:', baseDir)
+
+        // Try to create the full path step by step
+        const dirs = ['public', 'public/images', 'public/images/products']
+        for (const dir of dirs) {
+          const fullPath = join(baseDir, dir)
+          try {
+            await import('fs').then(fs => fs.promises.mkdir(fullPath, { recursive: true }))
+            console.log(`Directory created: ${fullPath}`)
+          } catch (dirError) {
+            console.warn(`Could not create directory ${fullPath}:`, dirError instanceof Error ? dirError.message : String(dirError))
+            // Continue trying - some directories might already exist
+          }
+        }
+
+        uploadDir = join(baseDir, 'public', 'images', 'products')
+        console.log('Final upload directory:', uploadDir)
+      } else {
+        // Local development - ensure upload directory exists
+        uploadDir = join(process.cwd(), 'public', 'images', 'products')
+        console.log('Upload directory:', uploadDir)
+
+        // Create directory if it doesn't exist
+        try {
+          await import('fs').then(fs => fs.promises.mkdir(uploadDir, { recursive: true }))
+          console.log('Upload directory created/verified')
+        } catch (dirError) {
+          console.error('Error creating upload directory:', dirError)
+          throw new AppError('Failed to create upload directory', 500)
+        }
       }
 
       const fileExtension = file.filename.split('.').pop()
