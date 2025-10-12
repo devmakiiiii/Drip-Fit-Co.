@@ -33,7 +33,17 @@ export default defineEventHandler(async (event) => {
     })
     console.log('=== SERVER CREATE ITEM DEBUG END ===')
 
-    const validatedData = createItemSchema.parse(body)
+    let validatedData
+    try {
+      validatedData = createItemSchema.parse(body)
+    } catch (zodError) {
+      console.log('=== ZOD VALIDATION FAILURE ===')
+      console.log('ZodError details:', (zodError as any).issues)
+      console.log('ZodError message:', (zodError as any).message)
+      console.log('Body that failed validation:', JSON.stringify(body, null, 2))
+      console.log('=== ZOD VALIDATION FAILURE END ===')
+      throw zodError
+    }
 
     // Auto-generate SKU if not provided
     if (!validatedData.sku) {
@@ -61,17 +71,34 @@ export default defineEventHandler(async (event) => {
     console.log(`=== SKU VALIDATION END ===`)
 
     // Verify category exists and is active
+    console.log('=== CATEGORY VALIDATION ===')
+    console.log('Looking for category ID:', validatedData.categoryId)
     const category = await prisma.category.findUnique({
       where: { id: validatedData.categoryId }
     })
 
+    console.log('Category found:', !!category)
+    if (category) {
+      console.log('Category details:', {
+        id: category.id,
+        name: category.name,
+        isActive: category.isActive
+      })
+    }
+
     if (!category) {
+      console.log('=== CATEGORY NOT FOUND ===')
       throw new AppError('Category not found', 404)
     }
 
     if (!category.isActive) {
+      console.log('=== CATEGORY INACTIVE ===')
       throw new AppError('Category is inactive', 400)
     }
+    console.log('=== CATEGORY VALIDATION END ===')
+
+    console.log('=== ITEM CREATION ===')
+    console.log('Creating item with data:', JSON.stringify({ ...validatedData, sku: validatedData.sku as string }, null, 2))
 
     const item = await prisma.item.create({
       data: { ...validatedData, sku: validatedData.sku as string },
@@ -95,9 +122,21 @@ export default defineEventHandler(async (event) => {
       }
     })
 
+    console.log('Item created successfully:', {
+      id: item.id,
+      name: item.name,
+      sku: item.sku,
+      categoryId: item.categoryId
+    })
+    console.log('=== ITEM CREATION END ===')
+
     // Record initial stock as IN transaction if currentStock > 0
     if (validatedData.currentStock > 0) {
+      console.log('=== INITIAL STOCK TRANSACTION ===')
+      console.log('Recording initial stock transaction for item:', item.id)
       const user = event.context.user
+      console.log('User context:', { id: user?.id, role: user?.role })
+
       if (user?.id) {
         await prisma.inventoryTransaction.create({
           data: {
@@ -112,7 +151,11 @@ export default defineEventHandler(async (event) => {
             notes: 'Item creation with initial stock'
           }
         })
+        console.log('Initial stock transaction recorded successfully')
+      } else {
+        console.log('WARNING: No user context found, skipping initial stock transaction')
       }
+      console.log('=== INITIAL STOCK TRANSACTION END ===')
     }
 
     return {
