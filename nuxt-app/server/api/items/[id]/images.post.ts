@@ -50,11 +50,15 @@ const uploadToCloudinary = async (fileBuffer: Buffer, filename: string): Promise
 
 export default defineEventHandler(async (event) => {
   try {
+    console.log('Image upload request received for item:', getRouterParam(event, 'id'))
+
     // Require admin or manager role for uploading images
     await requireRole(['admin', 'manager'])(event)
+    console.log('Authentication passed')
 
     const itemId = getRouterParam(event, 'id')
     if (!itemId) {
+      console.error('Item ID is missing from request')
       throw new AppError('Item ID is required', 400)
     }
 
@@ -64,47 +68,61 @@ export default defineEventHandler(async (event) => {
     })
 
     if (!item) {
+      console.error('Item not found:', itemId)
       throw new AppError('Item not found', 404)
     }
+    console.log('Item verified:', item.name)
 
     // Handle multipart form data
     const formData = await readMultipartFormData(event)
+    console.log('Form data received:', formData ? formData.length : 'null')
     if (!formData || !formData[0]) {
+      console.error('No image file provided in form data')
       throw new AppError('No image file provided', 400)
     }
 
     const file = formData[0]
+    console.log('File details:', { filename: file.filename, type: file.type, size: file.data?.length })
     if (!file.filename || !file.data) {
+      console.error('Invalid image file - missing filename or data')
       throw new AppError('Invalid image file', 400)
     }
 
     // Validate file type
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
     if (!file.type || !allowedTypes.includes(file.type)) {
+      console.error('Invalid file type:', file.type)
       throw new AppError('Invalid file type. Only JPEG, PNG, GIF, and WebP are allowed.', 400)
     }
 
     // Validate file size (max 5MB)
     const maxSize = 5 * 1024 * 1024 // 5MB
     if (file.data.length > maxSize) {
+      console.error('File too large:', file.data.length, 'bytes')
       throw new AppError('File too large. Maximum size is 5MB.', 400)
     }
+    console.log('File validation passed')
 
     let imageUrl: string
+
+    console.log('Cloudinary configured:', isCloudinaryConfigured)
 
     // Try cloud storage first, fallback to local storage
     if (isCloudinaryConfigured) {
       try {
+        console.log('Attempting Cloudinary upload...')
         imageUrl = await uploadToCloudinary(file.data, file.filename)
         console.log('Image uploaded to Cloudinary successfully:', imageUrl)
       } catch (cloudError) {
-        console.warn('Cloudinary upload failed, falling back to local storage:', cloudError)
+        console.error('Cloudinary upload failed:', cloudError)
+        console.warn('Cloudinary upload failed, falling back to local storage')
         // Fallback to local storage
         const fileExtension = file.filename.split('.').pop()
         const uniqueFilename = `${randomUUID()}.${fileExtension}`
         const uploadDir = join(process.cwd(), 'public', 'images', 'products')
         const filePath = join(uploadDir, uniqueFilename)
 
+        console.log('Saving to local storage:', filePath)
         // Save file to disk
         const writeStream = createWriteStream(filePath)
         writeStream.write(file.data)
@@ -112,8 +130,14 @@ export default defineEventHandler(async (event) => {
 
         // Wait for file to be written
         await new Promise<void>((resolve, reject) => {
-          writeStream.on('finish', () => resolve())
-          writeStream.on('error', reject)
+          writeStream.on('finish', () => {
+            console.log('File written successfully to disk')
+            resolve()
+          })
+          writeStream.on('error', (error) => {
+            console.error('Error writing file to disk:', error)
+            reject(error)
+          })
         })
 
         imageUrl = `/images/products/${uniqueFilename}`
@@ -127,6 +151,7 @@ export default defineEventHandler(async (event) => {
       const uploadDir = join(process.cwd(), 'public', 'images', 'products')
       const filePath = join(uploadDir, uniqueFilename)
 
+      console.log('Saving to local storage:', filePath)
       // Save file to disk
       const writeStream = createWriteStream(filePath)
       writeStream.write(file.data)
@@ -134,8 +159,14 @@ export default defineEventHandler(async (event) => {
 
       // Wait for file to be written
       await new Promise<void>((resolve, reject) => {
-        writeStream.on('finish', () => resolve())
-        writeStream.on('error', reject)
+        writeStream.on('finish', () => {
+          console.log('File written successfully to disk')
+          resolve()
+        })
+        writeStream.on('error', (error) => {
+          console.error('Error writing file to disk:', error)
+          reject(error)
+        })
       })
 
       imageUrl = `/images/products/${uniqueFilename}`
@@ -147,8 +178,11 @@ export default defineEventHandler(async (event) => {
     const isPrimary = formData.find(f => f.name === 'isPrimary')?.data?.toString() === 'true'
     const sortOrder = parseInt(formData.find(f => f.name === 'sortOrder')?.data?.toString() || '0')
 
+    console.log('Form data parsed:', { alt, isPrimary, sortOrder })
+
     // If this is set as primary, unset other primary images for this item
     if (isPrimary) {
+      console.log('Setting as primary image, unsetting other primary images')
       await prisma.itemImage.updateMany({
         where: {
           itemId,
@@ -158,6 +192,7 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    console.log('Creating image record in database')
     const image = await prisma.itemImage.create({
       data: {
         itemId,
@@ -177,6 +212,7 @@ export default defineEventHandler(async (event) => {
       }
     })
 
+    console.log('Image upload completed successfully:', image.id)
     return {
       success: true,
       message: `Image uploaded successfully${isCloudinaryConfigured ? ' to cloud storage' : ' locally'}`,
@@ -184,14 +220,17 @@ export default defineEventHandler(async (event) => {
     }
 
   } catch (error) {
+    console.error('Image upload failed with error:', error)
     if (error instanceof AppError) {
       throw error
     }
 
     if (error instanceof Error && error.name === 'ZodError') {
+      console.error('Zod validation error:', error)
       throw new AppError('Invalid input data', 400)
     }
 
+    console.error('Unexpected error during image upload:', error)
     throw new AppError('Failed to upload image', 500)
   }
 })
