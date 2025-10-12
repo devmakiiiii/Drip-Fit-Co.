@@ -5,12 +5,9 @@ import { prisma } from '../../utils/db'
 
 export default defineEventHandler(async (event) => {
   try {
-    console.log('[LOGIN] Starting login attempt')
     const body = await readBody<LoginInput>(event)
-    console.log('[LOGIN] Body received:', { email: body.email, hasPassword: !!body.password })
 
     const validatedData = loginSchema.parse(body)
-    console.log('[LOGIN] Data validated for email:', validatedData.email)
 
     // Find user by email
     const user = await prisma.user.findUnique({
@@ -24,7 +21,6 @@ export default defineEventHandler(async (event) => {
         isActive: true
       }
     })
-    console.log('[LOGIN] User lookup result:', user ? { id: user.id, email: user.email, isActive: user.isActive } : 'User not found')
 
     if (!user) {
       throw new AppError('Invalid credentials', 401)
@@ -36,7 +32,6 @@ export default defineEventHandler(async (event) => {
 
     // Verify password
     const isPasswordValid = await verifyPassword(validatedData.password, user.password)
-    console.log('[LOGIN] Password verification result:', isPasswordValid)
 
     if (!isPasswordValid) {
       throw new AppError('Invalid credentials', 401)
@@ -48,14 +43,12 @@ export default defineEventHandler(async (event) => {
       email: user.email,
       role: user.role
     })
-    console.log('[LOGIN] Access token generated successfully')
 
     const refreshToken = generateRefreshToken({
       userId: user.id,
       email: user.email,
       role: user.role
     })
-    console.log('[LOGIN] Refresh token generated successfully')
 
     // Remove password from response
     const { password, ...userWithoutPassword } = user
@@ -66,7 +59,6 @@ export default defineEventHandler(async (event) => {
       refreshToken
     }
 
-    console.log('[LOGIN] Login successful for user:', user.email)
     return {
       success: true,
       message: 'Login successful',
@@ -74,7 +66,6 @@ export default defineEventHandler(async (event) => {
     }
 
   } catch (error) {
-    console.error('[LOGIN] Error during login:', error)
     if (error instanceof AppError) {
       throw error
     }
