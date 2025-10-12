@@ -71,7 +71,10 @@ export const itemQuerySchema = z.object({
 
 // Image schema
 export const uploadImageSchema = z.object({
-  url: z.string().url('Invalid URL format'),
+  url: z.string().refine((val) => {
+    // Allow both regular URLs and base64 data URLs
+    return val.startsWith('data:') || /^https?:\/\/.+/.test(val)
+  }, 'Invalid URL format - must be a valid URL or base64 data URL'),
   alt: z.string().optional(),
   isPrimary: z.boolean().optional().default(false),
   sortOrder: z.number().int().optional().default(0)
