@@ -4,13 +4,17 @@ import { prisma } from '../../utils/db'
 
 export default defineEventHandler(async (event) => {
   try {
+    console.log('GET /api/items/[id] - Request received for item:', getRouterParam(event, 'id'))
     await requireAuth(event)
+    console.log('Authentication passed')
 
     const id = getRouterParam(event, 'id')
     if (!id) {
+      console.error('Item ID is missing from request')
       throw new AppError('Item ID is required', 400)
     }
 
+    console.log('Fetching item from database:', id)
     const item = await prisma.item.findUnique({
       where: { id },
       include: {
@@ -63,9 +67,11 @@ export default defineEventHandler(async (event) => {
     })
 
     if (!item) {
+      console.error('Item not found in database:', id)
       throw new AppError('Item not found', 404)
     }
 
+    console.log('Item retrieved successfully:', item.name)
     return {
       success: true,
       message: 'Item retrieved successfully',
@@ -73,6 +79,7 @@ export default defineEventHandler(async (event) => {
     }
 
   } catch (error) {
+    console.error('Error retrieving item:', error)
     if (error instanceof AppError) {
       throw error
     }

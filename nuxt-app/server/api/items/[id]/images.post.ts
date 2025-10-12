@@ -75,7 +75,7 @@ export default defineEventHandler(async (event) => {
 
     // Handle multipart form data
     const formData = await readMultipartFormData(event)
-    console.log('Form data received:', formData ? formData.length : 'null')
+    console.log('Form data received:', formData ? formData.length : 'null', 'fields:', formData?.map(f => ({ name: f.name, filename: f.filename, type: f.type, size: f.data?.length })))
     if (!formData || !formData[0]) {
       console.error('No image file provided in form data')
       throw new AppError('No image file provided', 400)
@@ -174,9 +174,19 @@ export default defineEventHandler(async (event) => {
     }
 
     // Get form data for other fields
-    const alt = formData.find(f => f.name === 'alt')?.data?.toString() || item.name
-    const isPrimary = formData.find(f => f.name === 'isPrimary')?.data?.toString() === 'true'
-    const sortOrder = parseInt(formData.find(f => f.name === 'sortOrder')?.data?.toString() || '0')
+    const altField = formData.find(f => f.name === 'alt')
+    const isPrimaryField = formData.find(f => f.name === 'isPrimary')
+    const sortOrderField = formData.find(f => f.name === 'sortOrder')
+
+    console.log('Form fields found:', {
+      alt: altField ? { name: altField.name, data: altField.data?.toString() } : null,
+      isPrimary: isPrimaryField ? { name: isPrimaryField.name, data: isPrimaryField.data?.toString() } : null,
+      sortOrder: sortOrderField ? { name: sortOrderField.name, data: sortOrderField.data?.toString() } : null
+    })
+
+    const alt = altField?.data?.toString() || item.name
+    const isPrimary = isPrimaryField?.data?.toString() === 'true'
+    const sortOrder = parseInt(sortOrderField?.data?.toString() || '0')
 
     console.log('Form data parsed:', { alt, isPrimary, sortOrder })
 
