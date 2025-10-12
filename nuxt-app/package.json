@@ -7,7 +7,7 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "if [ -z \"$VERCEL\" ]; then nuxt prepare; fi"
   },
   "dependencies": {
     "@prisma/client": "^6.16.2",

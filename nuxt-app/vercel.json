@@ -1,5 +1,6 @@
 {
-  "buildCommand": "npx prisma generate && npm run build",
+  "installCommand": "echo 'Starting npm install' && npm install --verbose",
+  "buildCommand": "echo 'Starting build process' && npx prisma generate && echo 'Prisma generated' && npx nuxt prepare && echo 'Nuxt prepared' && npm run build",
   "outputDirectory": ".output",
   "framework": "nuxtjs",
   "rewrites": [
