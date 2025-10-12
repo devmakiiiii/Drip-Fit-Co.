@@ -40,15 +40,8 @@ onMounted(async () => {
   const token = localStorage.getItem('authToken')
   const userData = localStorage.getItem('user')
 
-  console.log('=== CLIENT AUTH CHECK START ===')
-  console.log('Client auth: token present:', !!token)
-  console.log('Client auth: token length:', token ? token.length : 0)
-  console.log('Client auth: token prefix:', token ? token.substring(0, 20) + '...' : 'none')
-  console.log('Client auth: userData present:', !!userData)
-
   if (token && userData) {
     try {
-      console.log('Client auth: Attempting to verify token via /api/categories')
       // Verify token is still valid
       const response = await fetch(`${API_BASE}/categories`, {
         headers: {
@@ -56,9 +49,6 @@ onMounted(async () => {
           'Authorization': `Bearer ${token}`
         }
       })
-
-      console.log('Client auth: Response status:', response.status)
-      console.log('Client auth: Response ok:', response.ok)
 
       if (response.ok) {
         isAuthenticated.value = true

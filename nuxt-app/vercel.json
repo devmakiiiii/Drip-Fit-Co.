@@ -1,0 +1,20 @@
+{
+  "buildCommand": "npx prisma generate && npm run build",
+  "outputDirectory": ".output",
+  "framework": "nuxt",
+  "functions": {
+    "server/api/**/*.ts": {
+      "runtime": "@vercel/node"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
