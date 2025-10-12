@@ -18,6 +18,9 @@ logs
 .fleet
 .idea
 
+# Database files
+*.db
+
 # Local env files
 .env
 .env.*

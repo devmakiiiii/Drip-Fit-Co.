@@ -37,8 +37,18 @@ export const generateRefreshToken = (user: JWTPayload): string => {
 
 export const verifyAccessToken = (token: string): JWTPayload | null => {
   try {
-    return jwt.verify(token, JWT_SECRET) as JWTPayload
+    console.log('verifyAccessToken: Starting verification')
+    console.log('verifyAccessToken: Token length:', token.length)
+    console.log('verifyAccessToken: JWT_SECRET set:', !!JWT_SECRET)
+    console.log('verifyAccessToken: JWT_SECRET length:', JWT_SECRET.length)
+    const decoded = jwt.verify(token, JWT_SECRET) as JWTPayload
+    console.log('verifyAccessToken: Verification successful')
+    return decoded
   } catch (error) {
+    console.error('verifyAccessToken: Verification failed')
+    console.error('verifyAccessToken: Error type:', error instanceof Error ? error.constructor.name : typeof error)
+    console.error('verifyAccessToken: Error message:', error instanceof Error ? error.message : String(error))
+    console.error('verifyAccessToken: Token preview:', token.substring(0, 50) + '...')
     return null
   }
 }

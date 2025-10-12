@@ -1,40 +1,40 @@
 /* Modern Design System Variables */
 :root {
-  /* Primary Colors - Purple Gradient */
-  --color-primary-50: 250 245 255;
-  --color-primary-100: 243 232 255;
-  --color-primary-200: 233 213 255;
-  --color-primary-300: 216 180 254;
-  --color-primary-400: 196 181 253;
-  --color-primary-500: 147 51 234;
-  --color-primary-600: 124 58 237;
-  --color-primary-700: 109 40 217;
-  --color-primary-800: 91 33 182;
-  --color-primary-900: 76 29 149;
+  /* Primary Colors - Deep Charcoal/Black (Drip Fit Co. Branding) */
+  --color-primary-50: 248 250 252;
+  --color-primary-100: 241 245 249;
+  --color-primary-200: 226 232 240;
+  --color-primary-300: 203 213 225;
+  --color-primary-400: 148 163 184;
+  --color-primary-500: 100 116 139;
+  --color-primary-600: 71 85 105;
+  --color-primary-700: 51 65 85;
+  --color-primary-800: 30 41 59;
+  --color-primary-900: 15 23 42;
 
-  /* Secondary Colors - Blue */
+  /* Secondary Colors - Electric Blue (Drip Fit Co. Branding) */
   --color-secondary-50: 239 246 255;
   --color-secondary-100: 219 234 254;
   --color-secondary-200: 191 219 254;
   --color-secondary-300: 147 197 253;
   --color-secondary-400: 96 165 250;
-  --color-secondary-500: 59 130 246;
+  --color-secondary-500: 37 99 235;
   --color-secondary-600: 37 99 235;
   --color-secondary-700: 29 78 216;
   --color-secondary-800: 30 64 175;
   --color-secondary-900: 30 58 138;
 
-  /* Accent Colors - Emerald */
-  --color-accent-50: 236 253 245;
-  --color-accent-100: 209 250 229;
-  --color-accent-200: 167 243 208;
-  --color-accent-300: 110 231 183;
-  --color-accent-400: 52 211 153;
-  --color-accent-500: 16 185 129;
-  --color-accent-600: 5 150 105;
-  --color-accent-700: 4 120 87;
-  --color-accent-800: 6 95 70;
-  --color-accent-900: 6 78 59;
+  /* Accent Colors - Vibrant Orange (Drip Fit Co. Branding) */
+  --color-accent-50: 255 247 237;
+  --color-accent-100: 255 237 213;
+  --color-accent-200: 254 215 170;
+  --color-accent-300: 253 186 116;
+  --color-accent-400: 251 146 60;
+  --color-accent-500: 234 88 12;
+  --color-accent-600: 234 88 12;
+  --color-accent-700: 194 65 12;
+  --color-accent-800: 154 52 18;
+  --color-accent-900: 124 45 18;
 
   /* Neutral Colors - Modern Gray */
   --color-neutral-50: 250 250 250;
@@ -48,18 +48,18 @@
   --color-neutral-800: 38 38 38;
   --color-neutral-900: 23 23 23;
 
-  /* Semantic Colors */
-  --color-success: 16 185 129;
-  --color-warning: 245 158 11;
-  --color-error: 239 68 68;
-  --color-info: 59 130 246;
+  /* Semantic Colors - Updated for Drip Fit Co. branding */
+  --color-success: 34 197 94;  /* Bright green for success */
+  --color-warning: 251 146 60; /* Orange for warnings */
+  --color-error: 239 68 68;    /* Red for errors */
+  --color-info: 37 99 235;     /* Electric blue for info */
 
-  /* Shadows */
+  /* Shadows - Enhanced for urban theme */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-  --shadow-glow: 0 0 20px rgb(147 51 234 / 0.3);
+  --shadow-glow: 0 0 20px rgb(234 88 12 / 0.4); /* Orange glow for accent */
 
   /* Border Radius */
   --radius-sm: 0.25rem;
@@ -75,9 +75,9 @@
   --transition-slow: 350ms ease-in-out;
 }
 
-/* Modern Button Styles */
+/* Modern Button Styles - Drip Fit Co. Branding */
 .btn-primary {
-  @apply bg-gradient-to-r from-purple-600 to-blue-600 text-white font-medium px-6 py-3 rounded-xl shadow-lg hover:shadow-purple-500/25 hover:scale-105 transition-all duration-200 focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-gray-900;
+  @apply bg-gradient-to-r from-accent-500 to-accent-600 text-white font-medium px-6 py-3 rounded-xl shadow-lg hover:shadow-accent-500/25 hover:scale-105 transition-all duration-200 focus:ring-2 focus:ring-accent-500 focus:ring-offset-2 focus:ring-offset-gray-900;
 }
 
 .btn-secondary {
@@ -101,13 +101,13 @@
   @apply bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl hover:bg-white/10 hover:border-white/20 hover:shadow-purple-500/10 transition-all duration-300;
 }
 
-/* Modern Input Styles */
+/* Modern Input Styles - Drip Fit Co. Branding */
 .input-modern {
-  @apply bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200;
+  @apply bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-all duration-200;
 }
 
 .input-modern:focus {
-  @apply bg-white/10 border-purple-500/50;
+  @apply bg-white/10 border-accent-500/50;
 }
 
 /* Modern Modal Styles */
@@ -124,12 +124,12 @@
   @apply bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6;
 }
 
-/* Focus States for Accessibility */
+/* Focus States for Accessibility - Drip Fit Co. Branding */
 .focus-ring {
-  @apply focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-gray-900 focus:outline-none;
+  @apply focus:ring-2 focus:ring-accent-500 focus:ring-offset-2 focus:ring-offset-gray-900 focus:outline-none;
 }
 
-/* Scrollbar Styling */
+/* Scrollbar Styling - Drip Fit Co. Branding */
 .scrollbar-modern::-webkit-scrollbar {
   width: 8px;
 }
@@ -139,7 +139,7 @@
 }
 
 .scrollbar-modern::-webkit-scrollbar-thumb {
-  @apply bg-purple-600/50 rounded-full hover:bg-purple-500/70;
+  @apply bg-accent-600/50 rounded-full hover:bg-accent-500/70;
 }
 
 /* Animation Classes */

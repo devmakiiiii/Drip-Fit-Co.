@@ -86,6 +86,10 @@ export default defineEventHandler(async (event) => {
       limit,
       search,
       categoryId,
+      categoryIds,
+      stockStatus,
+      priceMin,
+      priceMax,
       isActive,
       sortBy,
       sortOrder
@@ -107,10 +111,32 @@ export default defineEventHandler(async (event) => {
       console.log('Items API: Added search conditions for:', search)
     }
 
-    if (categoryId) {
+    // Handle category filtering - prefer categoryIds for multiple selection, fallback to categoryId
+    if (categoryIds) {
+      const categoryIdArray = categoryIds.split(',').filter(id => id.trim())
+      if (categoryIdArray.length > 0) {
+        where.categoryId = { in: categoryIdArray }
+        console.log('Items API: Added multiple category filter:', categoryIdArray)
+      }
+    } else if (categoryId) {
       where.categoryId = categoryId
-      console.log('Items API: Added category filter:', categoryId)
+      console.log('Items API: Added single category filter:', categoryId)
     }
+
+    // Price range filter
+    if (priceMin !== undefined || priceMax !== undefined) {
+      where.sellingPrice = {}
+      if (priceMin !== undefined) {
+        where.sellingPrice.gte = priceMin
+      }
+      if (priceMax !== undefined) {
+        where.sellingPrice.lte = priceMax
+      }
+      console.log('Items API: Added price range filter:', { min: priceMin, max: priceMax })
+    }
+
+    // Note: Stock status filtering is handled client-side since it depends on the relationship
+    // between currentStock and minStock which varies per item
 
     // Always apply active filter (defaults to true)
     where.isActive = activeFilter

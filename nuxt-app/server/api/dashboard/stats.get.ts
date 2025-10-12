@@ -64,41 +64,56 @@ export default defineEventHandler(async (event) => {
       recentTransactions
     })
 
-    // Low stock items (current stock <= min stock) - using raw SQL since Prisma doesn't support field-to-field comparisons
-    console.log('Stats API: Fetching low stock items with raw SQL...')
+    // Stock status distribution - using raw SQL
+    console.log('Stats API: Fetching stock status distribution with raw SQL...')
+    let inStockItems = 0
     let lowStockItems = 0
+    let outOfStockItems = 0
+
     try {
-      console.log('Stats API: Executing low stock query...')
-      console.log('Stats API: Raw SQL query:', `
+      console.log('Stats API: Executing stock status queries...')
+
+      // In stock items (current stock > min stock)
+      const inStockResult = await prisma.$queryRaw<{ count: number }[]>`
         SELECT COUNT(*) as count
         FROM items
-        WHERE currentStock <= minStock AND isActive = 1
-      `)
+        WHERE currentStock > minStock AND isActive = 1
+      `
+      inStockItems = Number(inStockResult[0]?.count || 0)
 
+      // Low stock items (current stock <= min stock and current stock > 0)
       const lowStockResult = await prisma.$queryRaw<{ count: number }[]>`
         SELECT COUNT(*) as count
         FROM items
-        WHERE currentStock <= minStock AND isActive = 1
+        WHERE currentStock <= minStock AND currentStock > 0 AND isActive = 1
       `
-
-      console.log('Stats API: Low stock raw query result:', lowStockResult)
-      console.log('Stats API: Low stock result type:', typeof lowStockResult)
-      console.log('Stats API: Low stock result length:', lowStockResult?.length)
-      console.log('Stats API: Low stock result[0]:', lowStockResult?.[0])
-      console.log('Stats API: Low stock result[0].count:', lowStockResult?.[0]?.count)
-
       lowStockItems = Number(lowStockResult[0]?.count || 0)
-      console.log('Stats API: Low stock items query successful, found:', lowStockItems)
+
+      // Out of stock items (current stock = 0)
+      const outOfStockResult = await prisma.$queryRaw<{ count: number }[]>`
+        SELECT COUNT(*) as count
+        FROM items
+        WHERE currentStock = 0 AND isActive = 1
+      `
+      outOfStockItems = Number(outOfStockResult[0]?.count || 0)
+
+      console.log('Stats API: Stock status distribution:', {
+        inStockItems,
+        lowStockItems,
+        outOfStockItems
+      })
     } catch (sqlError) {
-      console.error('Stats API: Low stock items query failed:', sqlError)
+      console.error('Stats API: Stock status queries failed:', sqlError)
       console.error('Stats API: SQL Error details:', {
         message: sqlError instanceof Error ? sqlError.message : String(sqlError),
         stack: sqlError instanceof Error ? sqlError.stack : 'No stack',
         name: sqlError instanceof Error ? sqlError.name : 'Unknown error'
       })
-      console.log('Stats API: Continuing with fallback value for low stock items')
-      // Don't throw error, use fallback value
+      console.log('Stats API: Continuing with fallback values for stock status')
+      // Don't throw error, use fallback values
+      inStockItems = 0
       lowStockItems = 0
+      outOfStockItems = 0
     }
 
     // Get total inventory value - sum of (currentStock * unitCost) for active items
@@ -175,7 +190,9 @@ export default defineEventHandler(async (event) => {
       totalItems,
       totalCategories,
       activeItems,
+      inStockItems,
       lowStockItems,
+      outOfStockItems,
       totalTransactions,
       recentTransactions,
       totalInventoryValue
@@ -196,6 +213,11 @@ export default defineEventHandler(async (event) => {
           totalTransactions,
           recentTransactions,
           totalInventoryValue
+        },
+        stockStatusDistribution: {
+          inStock: inStockItems,
+          lowStock: lowStockItems,
+          outOfStock: outOfStockItems
         },
         categoryDistribution: categoryDistribution.map((cat: any) => ({
           id: cat.id,

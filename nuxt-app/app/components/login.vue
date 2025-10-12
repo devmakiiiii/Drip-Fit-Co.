@@ -1,7 +1,7 @@
 <template>
   <div class="login-bg min-h-screen w-screen overflow-auto relative">
-    <!-- Animated background overlay -->
-    <div class="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-blue-900/10 to-emerald-900/20 animate-pulse"></div>
+    <!-- Animated background overlay - Drip Fit Co. Branding -->
+    <div class="absolute inset-0 bg-gradient-to-br from-primary-900/30 via-secondary-900/20 to-accent-900/25 animate-pulse"></div>
 
     <!-- Subtle pattern overlay -->
     <div class="absolute inset-0 opacity-5" style="background-image: radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 2px, transparent 2px), radial-gradient(circle at 75% 75%, rgba(255,255,255,0.1) 2px, transparent 2px); background-size: 50px 50px;"></div>
@@ -12,7 +12,7 @@
           <div class="w-32 h-32 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg border-2 border-primary-200 overflow-hidden">
             <img src="/images/logo.png" alt="DRIP FIT CO. Logo" class="w-24 h-24 rounded-full object-cover" />
           </div>
-          <h2 class="text-4xl font-bold text-gray-900" style="font-family: 'Creepster', cursive; color: #000000; text-shadow: 3px 3px 6px rgba(0,0,0,0.4);">DRIP FIT CO.</h2>
+          <h2 class="text-2xl md:text-4xl font-bold text-gray-900" style="font-family: 'Creepster', cursive; color: #000000; text-shadow: 3px 3px 6px rgba(0,0,0,0.4);">DRIP FIT CO.</h2>
         </div>
 
         <form @submit.prevent="handleLogin" class="space-y-6">
@@ -28,7 +28,7 @@
               type="email"
               required
               placeholder="Enter your email"
-              class="input-modern focus:ring-purple-400 w-full"
+              class="input-modern focus:ring-accent-400 w-full"
               :disabled="isLoggingIn"
             />
           </div>
@@ -40,7 +40,7 @@
               type="password"
               required
               placeholder="Enter your password"
-              class="input-modern focus:ring-purple-400 w-full"
+              class="input-modern focus:ring-accent-400 w-full"
               :disabled="isLoggingIn"
             />
           </div>

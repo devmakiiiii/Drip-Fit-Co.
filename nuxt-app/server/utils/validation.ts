@@ -60,6 +60,10 @@ export const itemQuerySchema = z.object({
   limit: z.string().transform(Number).optional().default(10),
   search: z.string().optional(),
   categoryId: z.string().optional(),
+  categoryIds: z.string().optional(), // comma-separated category IDs for multiple selection
+  stockStatus: z.enum(['in-stock', 'low-stock', 'out-of-stock']).optional(),
+  priceMin: z.string().transform(val => val ? parseFloat(val) : undefined).optional(),
+  priceMax: z.string().transform(val => val ? parseFloat(val) : undefined).optional(),
   isActive: z.string().transform(val => val === 'true').optional(),
   sortBy: z.enum(['name', 'sku', 'createdAt', 'currentStock', 'sellingPrice']).optional().default('createdAt'),
   sortOrder: z.enum(['asc', 'desc']).optional().default('desc')
@@ -73,6 +77,16 @@ export const uploadImageSchema = z.object({
   sortOrder: z.number().int().optional().default(0)
 })
 
+// Transaction schemas
+export const createTransactionSchema = z.object({
+  itemId: z.string().min(1, 'Item ID is required'),
+  type: z.enum(['IN', 'OUT', 'ADJUSTMENT', 'TRANSFER']),
+  quantity: z.number().int().min(1, 'Quantity must be at least 1'),
+  unitCost: z.number().min(0, 'Unit cost must be non-negative').optional(),
+  reference: z.string().max(100, 'Reference too long').optional(),
+  notes: z.string().max(500, 'Notes too long').optional()
+})
+
 // Type exports
 export type LoginInput = z.infer<typeof loginSchema>
 export type RefreshTokenInput = z.infer<typeof refreshTokenSchema>
@@ -82,3 +96,4 @@ export type CreateItemInput = z.infer<typeof createItemSchema>
 export type UpdateItemInput = z.infer<typeof updateItemSchema>
 export type ItemQueryParams = z.infer<typeof itemQuerySchema>
 export type UploadImageInput = z.infer<typeof uploadImageSchema>
+export type CreateTransactionInput = z.infer<typeof createTransactionSchema>

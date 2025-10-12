@@ -51,7 +51,7 @@ model Item {
   barcode     String?
   categoryId  String
   unit        String   // piece, kg, liter, box, etc.
-  minStock    Int      @default(0)
+  minStock    Int      @default(5)
   maxStock    Int?
   currentStock Int     @default(0)
   unitCost    Float

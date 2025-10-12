@@ -17,7 +17,19 @@
       <header class="relative overflow-visible bg-gray-900/80 backdrop-blur-xl border-b border-white/10 px-4 md:px-6 py-4 md:py-5 z-10">
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-3 md:space-x-4">
-            <div class="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-purple-400 to-blue-500 rounded-2xl flex items-center justify-center overflow-hidden shadow-lg border border-primary-300">
+            <!-- Mobile Menu Button -->
+            <button
+              @click="showMobileSidebar = !showMobileSidebar"
+              class="md:hidden w-10 h-10 flex items-center justify-center text-white hover:bg-white/10 rounded-lg transition-colors duration-200"
+              aria-label="Toggle mobile menu"
+            >
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path v-if="!showMobileSidebar" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+
+            <div class="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-accent-400 to-secondary-500 rounded-2xl flex items-center justify-center overflow-hidden shadow-lg border border-primary-300">
               <img src="/images/logo.png" alt="DRIP FIT CO. Logo" class="w-9 h-9 md:w-12 md:h-12 rounded-2xl object-cover" />
             </div>
             <div>
@@ -32,42 +44,89 @@
                 @keyup.enter="handleSearch"
                 type="text"
                 placeholder="Search inventory..."
-                class="input-modern pl-14 pr-4 py-3 w-64 md:w-80 focus:ring-purple-400 focus-ring"
+                class="input-modern pl-14 pr-4 py-3 w-full md:w-80 focus:ring-accent-400 focus-ring"
                 aria-label="Search inventory items"
                 role="searchbox"
               />
             </div>
-            <button
-              v-if="canManageItems"
-              @click="showAddModal = true"
-              :disabled="isLoading"
-              class="btn-primary flex items-center space-x-1 md:space-x-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 px-3 md:px-4 py-2 text-sm md:text-base"
-            >
-              <Plus class="w-4 h-4" />
-              <span class="hidden sm:inline">Add Item</span>
-              <span class="sm:hidden">Add</span>
-            </button>
-            <button
-              v-if="canManageCategories"
-              @click="showAddCategoryModal = true"
-              :disabled="isLoading"
-              class="bg-gradient-to-r from-emerald-600 to-green-600 text-white px-3 md:px-4 py-2 rounded-xl shadow-lg hover:shadow-emerald-500/25 hover:scale-105 transition-all duration-200 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-gray-900 flex items-center space-x-1 md:space-x-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 text-sm md:text-base"
-            >
-              <Plus class="w-4 h-4" />
-              <span class="hidden sm:inline">Add Category</span>
-              <span class="sm:hidden">Category</span>
-            </button>
-            <button
-              v-if="canManageCategories"
-              @click="showDeleteCategoryModal = true"
-              :disabled="!deletableCategories.length || isLoading"
-              class="btn-danger flex items-center space-x-1 md:space-x-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 px-3 md:px-4 py-2 text-sm md:text-base"
-              :title="`Delete a category (Role: ${user?.role || 'none'})`"
-            >
-              <X class="w-4 h-4" />
-              <span class="hidden sm:inline">Delete Category</span>
-              <span class="sm:hidden">Delete</span>
-            </button>
+            <!-- Management Dropdown -->
+            <div class="relative">
+              <button
+                @click="toggleManagementDropdown"
+                class="btn-secondary flex items-center space-x-1 md:space-x-2 px-3 md:px-4 py-2 text-sm md:text-base"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"></path>
+                </svg>
+                <span class="hidden sm:inline">Management</span>
+                <span class="sm:hidden">Manage</span>
+                <svg class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': showManagementDropdown }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </button>
+
+              <!-- Dropdown Menu -->
+              <div
+                v-if="showManagementDropdown"
+                class="absolute right-0 mt-2 w-56 bg-gray-800/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-xl z-50 animate-fade-in"
+                @click.stop
+              >
+                <div class="p-2">
+                  <button
+                    v-if="canManageItems"
+                    @click="showAddModal = true; showManagementDropdown = false"
+                    class="w-full flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:bg-white/5 hover:text-white rounded-lg transition-all duration-200"
+                  >
+                    <Plus class="w-4 h-4" />
+                    <span>Add Item</span>
+                  </button>
+
+                  <button
+                    v-if="canManageItems"
+                    @click="openStockInModal(); showManagementDropdown = false"
+                    class="w-full flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:bg-white/5 hover:text-white rounded-lg transition-all duration-200"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                    </svg>
+                    <span>Stock Transaction</span>
+                  </button>
+
+                  <div class="border-t border-white/10 my-2"></div>
+
+                  <button
+                    v-if="canManageCategories"
+                    @click="showAddCategoryModal = true; showManagementDropdown = false"
+                    class="w-full flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:bg-white/5 hover:text-white rounded-lg transition-all duration-200"
+                  >
+                    <Plus class="w-4 h-4" />
+                    <span>Add Category</span>
+                  </button>
+
+                  <button
+                    v-if="canManageCategories"
+                    @click="showEditCategoryModal = true; showManagementDropdown = false"
+                    class="w-full flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:bg-white/5 hover:text-white rounded-lg transition-all duration-200"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                    <span>Edit Category</span>
+                  </button>
+
+                  <button
+                    v-if="canManageCategories"
+                    @click="showDeleteCategoryModal = true; showManagementDropdown = false"
+                    :disabled="!deletableCategories.length"
+                    class="w-full flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:bg-white/5 hover:text-white rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <X class="w-4 h-4" />
+                    <span>Delete Category</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <!-- User Dropdown -->
             <div class="relative">
               <button
@@ -75,7 +134,7 @@
                 class="btn-secondary flex items-center space-x-1 md:space-x-2 px-3 md:px-4 py-2 text-sm md:text-base"
               >
                 <div class="flex items-center space-x-2">
-                  <div class="w-6 h-6 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center">
+                  <div class="w-6 h-6 bg-gradient-to-br from-accent-400 to-secondary-500 rounded-full flex items-center justify-center">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                     </svg>
@@ -98,7 +157,7 @@
               >
                 <div class="p-3 border-b border-white/10">
                   <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center">
+                    <div class="w-10 h-10 bg-gradient-to-br from-accent-400 to-secondary-500 rounded-full flex items-center justify-center">
                       <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                       </svg>
@@ -127,15 +186,23 @@
       </header>
 
         <div class="flex flex-1 min-h-0">
+          <!-- Mobile Sidebar Overlay -->
+          <div
+            v-if="showMobileSidebar"
+            class="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 md:hidden"
+            @click="showMobileSidebar = false"
+          ></div>
+
           <!-- Sidebar -->
-            <aside class="w-64 md:w-64 bg-gray-900/80 backdrop-blur-xl border-r border-white/10 min-h-screen">
-              <nav class="p-4 md:p-6 space-y-3">
+          <aside class="fixed md:relative top-0 left-0 z-50 w-64 h-screen md:h-auto bg-gray-900/95 md:bg-gray-900/80 backdrop-blur-xl border-r border-white/10 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out md:min-h-screen"
+                 :class="{ 'translate-x-0': showMobileSidebar }">
+            <nav class="p-4 md:p-6 space-y-3 h-full overflow-y-auto">
               <button
-                @click="selectedCategory = 'All Items'; handleCategoryChange()"
+                @click="selectedCategory = 'All Items'; handleCategoryChange(); showMobileSidebar = false"
                 :class="[
                   'w-full text-left px-4 py-3 rounded-xl flex items-center space-x-3 transition-all duration-200 group',
                   selectedCategory === 'All Items'
-                    ? 'bg-gradient-to-r from-purple-600/20 to-blue-600/20 text-purple-300 border border-purple-500/30'
+                    ? 'bg-gradient-to-r from-accent-600/20 to-secondary-600/20 text-accent-300 border border-accent-500/30'
                     : 'text-gray-300 hover:bg-white/5 hover:text-white'
                 ]"
                 :aria-pressed="selectedCategory === 'All Items'"
@@ -150,11 +217,11 @@
               <button
                 v-for="category in categories"
                 :key="category.id"
-                @click="selectedCategory = category.name; handleCategoryChange()"
+                @click="selectedCategory = category.name; handleCategoryChange(); showMobileSidebar = false"
                 :class="[
                   'w-full text-left px-4 py-3 rounded-xl flex items-center space-x-3 transition-all duration-200 group',
                   selectedCategory === category.name
-                    ? 'bg-gradient-to-r from-purple-600/20 to-blue-600/20 text-purple-300 border border-purple-500/30'
+                    ? 'bg-gradient-to-r from-accent-600/20 to-secondary-600/20 text-accent-300 border border-accent-500/30'
                     : 'text-gray-300 hover:bg-white/5 hover:text-white'
                 ]"
               >
@@ -168,7 +235,7 @@
           </aside>
 
         <!-- Main Content -->
-        <main class="flex-1 p-4 md:p-6">
+        <main class="flex-1 p-4 md:p-6 md:ml-0">
           <!-- Loading State -->
           <div v-if="isLoading" class="py-12">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -200,31 +267,23 @@
           <!-- Content -->
           <div v-else>
             <!-- Stats Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4 md:gap-6 mb-12">
               <div
                 v-for="stat in stats"
                 :key="stat.title"
                 class="card-glass-hover p-6 relative overflow-hidden group animate-fade-in"
               >
-                <!-- Animated background gradient -->
-                <div class="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-blue-600/5 to-emerald-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <!-- Animated background gradient - Drip Fit Co. Branding -->
+                <div class="absolute inset-0 bg-gradient-to-br from-accent-600/10 via-secondary-600/5 to-primary-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
                 <!-- Decorative elements -->
                 <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-white/5 to-transparent rounded-full -translate-y-6 translate-x-6"></div>
-                <div class="absolute bottom-0 left-0 w-16 h-16 bg-gradient-to-tr from-purple-500/10 to-transparent rounded-full translate-y-4 -translate-x-4"></div>
+                <div class="absolute bottom-0 left-0 w-16 h-16 bg-gradient-to-tr from-accent-500/10 to-transparent rounded-full translate-y-4 -translate-x-4"></div>
 
                 <div class="relative z-10 flex items-center justify-between">
                   <div class="flex-1">
                     <p class="text-sm font-medium text-gray-300 mb-2">{{ stat.title }}</p>
                     <p class="text-3xl font-bold text-white mb-1 tracking-tight">{{ stat.value }}</p>
-                    <div class="flex items-center space-x-1">
-                      <span :class="[
-                        'text-sm font-medium px-2 py-1 rounded-full',
-                        stat.change.startsWith('+') ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'
-                      ]">
-                        {{ stat.change }}
-                      </span>
-                    </div>
                   </div>
                   <div class="relative">
                     <div :class="[
@@ -240,6 +299,183 @@
               </div>
             </div>
 
+            <!-- Section Divider -->
+            <div class="my-8 border-t border-white/10"></div>
+
+            <!-- Analytics Section Toggle -->
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-xl font-bold text-white">Analytics Dashboard</h2>
+              <div class="flex items-center space-x-3">
+                <!-- View Mode Toggle -->
+                <div class="flex items-center bg-gray-800/50 rounded-lg p-1 border border-white/10">
+                  <button
+                    @click="viewMode = 'overview'"
+                    :class="[
+                      'px-4 py-2 rounded-md text-sm font-medium transition-all duration-200',
+                      viewMode === 'overview'
+                        ? 'bg-accent-600 text-white shadow-lg'
+                        : 'text-gray-300 hover:text-white hover:bg-white/5'
+                    ]"
+                  >
+                    Overview
+                  </button>
+                  <button
+                    @click="viewMode = 'detailed'"
+                    :class="[
+                      'px-4 py-2 rounded-md text-sm font-medium transition-all duration-200',
+                      viewMode === 'detailed'
+                        ? 'bg-accent-600 text-white shadow-lg'
+                        : 'text-gray-300 hover:text-white hover:bg-white/5'
+                    ]"
+                  >
+                    Detailed
+                  </button>
+                </div>
+
+                <!-- Analytics Toggle -->
+                <button
+                  @click="showAnalytics = !showAnalytics"
+                  class="flex items-center space-x-2 px-4 py-2 bg-gray-800/50 hover:bg-gray-700/50 rounded-lg border border-white/10 transition-all duration-200 group"
+                >
+                  <svg
+                    class="w-5 h-5 text-gray-300 group-hover:text-white transition-colors duration-200"
+                    :class="{ 'rotate-180': showAnalytics }"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                  </svg>
+                  <span class="text-sm text-gray-300 group-hover:text-white transition-colors duration-200">
+                    {{ showAnalytics ? 'Hide Analytics' : 'Show Analytics' }}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Data Visualization Charts -->
+            <div v-if="showAnalytics" class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8 animate-fade-in">
+              <CategoryDistributionChart :category-distribution="categoryDistribution" />
+              <StockStatusChart :stock-status-data="stockStatusDistribution" />
+              <TopItemsChart :top-items="topItemsByValue" />
+            </div>
+
+            <!-- Stock Level Widgets -->
+            <div v-if="viewMode === 'detailed' || showAnalytics" class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8 animate-fade-in">
+              <LowStockAlerts :refresh-trigger="lowStockRefreshTrigger" />
+              <StockLevelOverview :top-items="topItemsByValue" />
+              <CriticalStockItems :low-stock-alerts="lowStockAlerts" />
+            </div>
+
+            <!-- Filter Panel -->
+            <div class="card-glass rounded-2xl overflow-hidden mb-6">
+              <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-lg font-semibold text-white flex items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+                    </svg>
+                    <span>Filters</span>
+                  </h3>
+                  <button
+                    @click="showFilterPanel = !showFilterPanel"
+                    class="text-gray-400 hover:text-white transition-colors duration-200"
+                  >
+                    <svg class="w-5 h-5 transform transition-transform duration-200" :class="{ 'rotate-180': showFilterPanel }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Filter Tags -->
+                <div v-if="activeFilters.length > 0" class="flex flex-wrap gap-2 mb-4">
+                  <span v-for="filter in activeFilters" :key="filter.key" class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-accent-500/20 text-accent-300 border border-accent-500/30">
+                    <span class="font-medium">{{ filter.label }}:</span>
+                    <span class="ml-1">{{ filter.value }}</span>
+                    <button @click="removeFilter(filter.key)" class="ml-2 hover:bg-accent-500/30 rounded-full p-0.5">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                      </svg>
+                    </button>
+                  </span>
+                  <button @click="clearAllFilters" class="text-sm text-gray-400 hover:text-white underline">
+                    Clear all
+                  </button>
+                </div>
+
+                <!-- Filter Controls -->
+                <div v-show="showFilterPanel" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <!-- Category Filter -->
+                  <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Categories</label>
+                    <div class="relative">
+                      <select
+                        v-model="tempSelectedCategories"
+                        multiple
+                        class="input-modern w-full pr-8 focus:ring-accent-400"
+                        size="3"
+                      >
+                        <option v-for="category in categories" :key="category.id" :value="category.id">
+                          {{ category.name }}
+                        </option>
+                      </select>
+                      <div class="absolute right-2 top-2 text-gray-400 pointer-events-none">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                      </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Hold Ctrl/Cmd to select multiple</p>
+                  </div>
+
+                  <!-- Stock Status Filter -->
+                  <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Stock Status</label>
+                    <select
+                      v-model="tempStockStatus"
+                      class="input-modern w-full focus:ring-accent-400"
+                    >
+                      <option value="">All Status</option>
+                      <option value="in-stock">In Stock</option>
+                      <option value="low-stock">Low Stock</option>
+                      <option value="out-of-stock">Out of Stock</option>
+                    </select>
+                  </div>
+
+                  <!-- Price Range Filter -->
+                  <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Price Range</label>
+                    <div class="flex space-x-2">
+                      <input
+                        v-model.number="tempPriceRange.min"
+                        type="number"
+                        step="0.01"
+                        placeholder="Min"
+                        class="input-modern w-full focus:ring-accent-400"
+                      />
+                      <input
+                        v-model.number="tempPriceRange.max"
+                        type="number"
+                        step="0.01"
+                        placeholder="Max"
+                        class="input-modern w-full focus:ring-accent-400"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Filter Actions -->
+                <div v-show="showFilterPanel" class="flex justify-end space-x-3 mt-4">
+                  <button @click="resetFilters" class="btn-secondary">
+                    Reset
+                  </button>
+                  <button @click="applyFilters" class="btn-primary">
+                    Apply Filters
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <!-- Inventory Grid -->
             <div class="card-glass rounded-2xl overflow-hidden">
               <div class="p-6 border-b border-white/10">
@@ -249,7 +485,7 @@
                     <select
                       v-model="sortBy"
                       @change="handleSortChange"
-                      class="input-modern px-4 py-2 text-sm w-48 focus:ring-purple-400"
+                      class="input-modern px-4 py-2 text-sm w-48 focus:ring-accent-400"
                     >
                       <option value="createdAt">Sort by Date</option>
                       <option value="name">Sort by Name</option>
@@ -292,7 +528,7 @@
 
                   <!-- Content -->
                   <div class="space-y-2">
-                    <h3 class="font-semibold text-white text-lg leading-tight group-hover:text-purple-300 transition-colors duration-200">{{ item.name }}</h3>
+                    <h3 class="font-semibold text-white text-lg leading-tight group-hover:text-accent-300 transition-colors duration-200">{{ item.name }}</h3>
                     <p class="text-sm text-gray-400">{{ item.category?.name || 'No Category' }}</p>
 
                     <div class="flex items-center justify-between pt-2">
@@ -305,7 +541,7 @@
                       </span>
                     </div>
 
-                    <div class="flex items-center justify-between text-xs text-gray-500">
+                    <div class="flex items-center justify-between text-xs text-gray-400">
                       <span>SKU: {{ item.sku }}</span>
                       <span class="text-gray-400">{{ item.unit }}</span>
                     </div>
@@ -376,7 +612,7 @@
             <input
               v-model="newItem.name"
               type="text"
-              class="input-modern focus:ring-purple-400 w-full"
+              class="input-modern focus:ring-accent-400 w-full"
               placeholder="Enter item name..."
             />
           </div>
@@ -386,7 +622,7 @@
             <textarea
               v-model="newItem.description"
               rows="3"
-              class="input-modern focus:ring-purple-400 resize-none w-full"
+              class="input-modern focus:ring-accent-400 resize-none w-full"
               placeholder="Enter item description..."
             ></textarea>
           </div>
@@ -397,7 +633,7 @@
               v-model="newItem.sku"
               type="text"
               :class="[
-                'input-modern focus:ring-purple-400 w-full',
+                'input-modern focus:ring-accent-400 w-full',
                 skuError ? 'border-red-400 focus:ring-red-400' : ''
               ]"
               placeholder="Enter unique SKU or leave empty for auto-generation..."
@@ -414,7 +650,7 @@
             <label class="block text-sm font-semibold text-white mb-2">Category</label>
             <select
               v-model="newItem.categoryId"
-              class="input-modern focus:ring-purple-400 w-full"
+              class="input-modern focus:ring-accent-400 w-full"
             >
               <option value="">Select Category</option>
               <option
@@ -431,7 +667,7 @@
             <label class="block text-sm font-semibold text-white mb-2">Unit</label>
             <select
               v-model="newItem.unit"
-              class="input-modern focus:ring-purple-400 w-full"
+              class="input-modern focus:ring-accent-400 w-full"
             >
               <option v-for="unit in unitOptions" :key="unit.value" :value="unit.value">
                 {{ unit.label }}
@@ -446,7 +682,7 @@
                 v-model.number="newItem.unitCost"
                 type="number"
                 step="0.01"
-                class="input-modern focus:ring-purple-400"
+                class="input-modern focus:ring-accent-400"
               />
             </div>
             <div class="flex flex-col">
@@ -455,7 +691,7 @@
                 v-model.number="newItem.sellingPrice"
                 type="number"
                 step="0.01"
-                class="input-modern focus:ring-purple-400"
+                class="input-modern focus:ring-accent-400"
               />
             </div>
           </div>
@@ -466,7 +702,7 @@
               <input
                 v-model.number="newItem.currentStock"
                 type="number"
-                class="input-modern focus:ring-purple-400"
+                class="input-modern focus:ring-accent-400"
               />
             </div>
             <div class="flex flex-col">
@@ -474,7 +710,7 @@
               <input
                 v-model.number="newItem.minStock"
                 type="number"
-                class="input-modern focus:ring-purple-400"
+                class="input-modern focus:ring-accent-400"
               />
             </div>
           </div>
@@ -484,7 +720,7 @@
             <input
               v-model.number="newItem.maxStock"
               type="number"
-              class="input-modern focus:ring-purple-400 w-full"
+              class="input-modern focus:ring-accent-400 w-full"
             />
           </div>
 
@@ -495,7 +731,7 @@
                 type="file"
                 accept="image/*"
                 @change="handleImageSelect"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-accent-500 focus:border-transparent"
               />
               <div v-if="imagePreview" class="relative">
                 <img
@@ -575,7 +811,7 @@
         </div>
         
         <div class="space-y-4">
-          <div class="aspect-square bg-gray-100 rounded-lg overflow-hidden">
+          <div class="aspect-square bg-gray-800 rounded-lg overflow-hidden">
             <img
               :src="selectedItem.images?.[0]?.url || '/placeholder.svg'"
               :alt="selectedItem.name"
@@ -585,25 +821,25 @@
 
           <div class="space-y-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700">Description</label>
-              <p class="text-gray-900 mt-1">{{ selectedItem.description || 'No description' }}</p>
+              <label class="block text-sm font-medium text-gray-300">Description</label>
+              <p class="text-gray-100 mt-1">{{ selectedItem.description || 'No description' }}</p>
             </div>
-
+    
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label class="block text-sm font-medium text-gray-700">Category</label>
-                <p class="text-gray-900">{{ selectedItem.category?.name || 'No Category' }}</p>
+                <label class="block text-sm font-medium text-gray-300">Category</label>
+                <p class="text-gray-100">{{ selectedItem.category?.name || 'No Category' }}</p>
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700">Unit Cost</label>
-                <p class="text-gray-900 font-semibold">{{ formatCurrency(selectedItem.unitCost) }}</p>
+                <label class="block text-sm font-medium text-gray-300">Unit Cost</label>
+                <p class="text-gray-100 font-semibold">{{ formatCurrency(selectedItem.unitCost) }}</p>
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700">Selling Price</label>
-                <p class="text-gray-900 font-semibold">{{ formatCurrency(selectedItem.sellingPrice) }}</p>
+                <label class="block text-sm font-medium text-gray-300">Selling Price</label>
+                <p class="text-gray-100 font-semibold">{{ formatCurrency(selectedItem.sellingPrice) }}</p>
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700">Current Stock</label>
+                <label class="block text-sm font-medium text-gray-300">Current Stock</label>
                 <p :class="[
                   'font-semibold',
                   getStockStatusColor(selectedItem)
@@ -612,22 +848,22 @@
                 </p>
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700">Min Stock</label>
-                <p class="text-gray-900">{{ selectedItem.minStock }} {{ selectedItem.unit }}</p>
+                <label class="block text-sm font-medium text-gray-300">Min Stock</label>
+                <p class="text-gray-100">{{ selectedItem.minStock }} {{ selectedItem.unit }}</p>
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700">Max Stock</label>
-                <p class="text-gray-900">{{ selectedItem.maxStock || 'Not set' }} {{ selectedItem.unit }}</p>
+                <label class="block text-sm font-medium text-gray-300">Max Stock</label>
+                <p class="text-gray-100">{{ selectedItem.maxStock || 'Not set' }} {{ selectedItem.unit }}</p>
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700">SKU</label>
-                <p class="text-gray-900">{{ selectedItem.sku }}</p>
+                <label class="block text-sm font-medium text-gray-300">SKU</label>
+                <p class="text-gray-100">{{ selectedItem.sku }}</p>
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700">Status</label>
+                <label class="block text-sm font-medium text-gray-300">Status</label>
                 <p :class="[
                   'font-semibold',
-                  selectedItem.isActive ? 'text-green-600' : 'text-red-600'
+                  selectedItem.isActive ? 'text-green-400' : 'text-red-400'
                 ]">
                   {{ selectedItem.isActive ? 'Active' : 'Inactive' }}
                 </p>
@@ -665,7 +901,7 @@
                v-model="editItemForm.name"
                type="text"
                required
-               class="input-modern focus:ring-purple-400 w-full"
+               class="input-modern focus:ring-accent-400 w-full"
              />
            </div>
 
@@ -674,7 +910,7 @@
              <textarea
                v-model="editItemForm.description"
                rows="3"
-               class="input-modern focus:ring-purple-400 resize-none w-full"
+               class="input-modern focus:ring-accent-400 resize-none w-full"
                placeholder="Enter item description..."
              ></textarea>
            </div>
@@ -685,7 +921,7 @@
                v-model="editItemForm.sku"
                type="text"
                required
-               class="input-modern focus:ring-purple-400 w-full"
+               class="input-modern focus:ring-accent-400 w-full"
                placeholder="Enter unique SKU..."
              />
            </div>
@@ -695,7 +931,7 @@
              <select
                v-model="editItemForm.categoryId"
                required
-               class="input-modern focus:ring-purple-400 w-full"
+               class="input-modern focus:ring-accent-400 w-full"
              >
                <option value="">Select Category</option>
                <option
@@ -713,7 +949,7 @@
              <select
                v-model="editItemForm.unit"
                required
-               class="input-modern focus:ring-purple-400 w-full"
+               class="input-modern focus:ring-accent-400 w-full"
              >
                <option v-for="unit in unitOptions" :key="unit.value" :value="unit.value">
                  {{ unit.label }}
@@ -729,7 +965,7 @@
                 type="number"
                 step="0.01"
                 required
-                class="input-modern focus:ring-purple-400"
+                class="input-modern focus:ring-accent-400"
               />
             </div>
             <div class="flex flex-col">
@@ -739,7 +975,7 @@
                 type="number"
                 step="0.01"
                 required
-                class="input-modern focus:ring-purple-400"
+                class="input-modern focus:ring-accent-400"
               />
             </div>
           </div>
@@ -751,7 +987,7 @@
                 v-model.number="editItemForm.currentStock"
                 type="number"
                 required
-                class="input-modern focus:ring-purple-400"
+                class="input-modern focus:ring-accent-400"
               />
             </div>
             <div class="flex flex-col">
@@ -760,7 +996,7 @@
                 v-model.number="editItemForm.minStock"
                 type="number"
                 required
-                class="input-modern focus:ring-purple-400"
+                class="input-modern focus:ring-accent-400"
               />
             </div>
           </div>
@@ -770,7 +1006,7 @@
             <input
               v-model.number="editItemForm.maxStock"
               type="number"
-              class="input-modern focus:ring-purple-400 w-full"
+              class="input-modern focus:ring-accent-400 w-full"
             />
           </div>
 
@@ -781,17 +1017,17 @@
               id="isActive"
               class="mr-2"
             />
-            <label for="isActive" class="text-sm font-medium text-gray-700">Active</label>
+            <label for="isActive" class="text-sm font-medium text-gray-300">Active</label>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Item Image (Optional)</label>
+            <label class="block text-sm font-medium text-gray-300 mb-1">Item Image (Optional)</label>
             <div class="space-y-2">
               <input
                 type="file"
                 accept="image/*"
                 @change="handleImageSelect"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-accent-500 focus:border-transparent"
               />
               <div v-if="imagePreview" class="relative">
                 <img
@@ -821,7 +1057,7 @@
             <button
               type="button"
               @click="showEditModal = false"
-              class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+              class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-300 hover:bg-gray-50"
             >
               Cancel
             </button>
@@ -1177,6 +1413,279 @@
       </div>
     </div>
 
+    <!-- Edit Category Modal -->
+    <div
+      v-if="showEditCategoryModal"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in"
+      @click="showEditCategoryModal = false"
+    >
+      <div
+        class="modal-modern p-8 w-full max-w-lg mx-4 animate-scale-in scrollbar-modern overflow-y-auto max-h-[90vh]"
+        @click.stop
+      >
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-2xl font-bold text-white">Edit Category</h3>
+          <button
+            @click="showEditCategoryModal = false; editCategoryError = ''"
+            class="text-gray-400 hover:text-white p-2 rounded-full hover:bg-white/10 transition-all duration-200"
+          >
+            <X class="w-5 h-5" />
+          </button>
+        </div>
+
+        <!-- Error display -->
+        <div v-if="editCategoryError" class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+          <p class="text-red-800 text-sm">{{ editCategoryError }}</p>
+          <button @click="editCategoryError = ''" class="text-red-600 hover:text-red-800 text-xs underline mt-1">
+            Dismiss
+          </button>
+        </div>
+
+        <!-- Category selection -->
+        <div v-if="!selectedCategoryForEdit" class="mb-6">
+          <label class="block text-sm font-semibold text-white mb-3">Select Category to Edit</label>
+          <select
+            v-model="selectedCategoryForEdit"
+            @change="selectCategoryForEdit(selectedCategoryForEdit)"
+            class="input-modern focus:ring-blue-400 w-full"
+          >
+            <option value="">Choose a category...</option>
+            <option
+              v-for="category in categories"
+              :key="category.id"
+              :value="category.id"
+            >
+              {{ category.name }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Edit form -->
+        <div v-else>
+          <form @submit.prevent="updateCategory" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-white mb-1">Category Name</label>
+              <input
+                v-model="editCategory.name"
+                type="text"
+                required
+                maxlength="100"
+                class="input-modern w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Enter category name..."
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-white mb-1">Description (Optional)</label>
+              <textarea
+                v-model="editCategory.description"
+                rows="3"
+                maxlength="500"
+                class="input-modern w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Enter category description..."
+              ></textarea>
+            </div>
+
+            <div class="flex items-center">
+              <input
+                v-model="editCategory.isActive"
+                type="checkbox"
+                id="editCategoryIsActive"
+                class="mr-2"
+              />
+              <label for="editCategoryIsActive" class="text-sm font-medium text-white">Active</label>
+            </div>
+
+            <div class="flex space-x-3 pt-4">
+              <button
+                type="button"
+                @click="selectedCategoryForEdit = ''; editCategory = { name: '', description: '', isActive: true }"
+                class="flex-1 btn-secondary"
+              >
+                Back to Selection
+              </button>
+              <button
+                type="submit"
+                :disabled="isUpdatingCategory"
+                :class="[
+                  'flex-1 px-4 py-2 rounded-lg',
+                  isUpdatingCategory
+                    ? 'bg-gray-400 text-gray-600 cursor-not-allowed'
+                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                ]"
+              >
+                {{ isUpdatingCategory ? 'Updating...' : 'Update Category' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stock Transaction Modal -->
+    <div
+      v-if="showTransactionModal"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in"
+      @click="closeTransactionModal"
+    >
+      <div
+        class="modal-modern p-8 w-full max-w-md mx-4 animate-scale-in"
+        @click.stop
+      >
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-2xl font-bold text-white">Record Stock Movement</h3>
+          <button
+            @click="closeTransactionModal"
+            class="text-gray-400 hover:text-white p-2 rounded-full hover:bg-white/10 transition-all duration-200"
+          >
+            <X class="w-5 h-5" />
+          </button>
+        </div>
+
+        <form @submit.prevent="recordTransaction" class="space-y-6">
+          <!-- Item Selection -->
+          <div>
+            <label class="block text-sm font-semibold text-white mb-2">Select Item</label>
+            <select
+              v-model="selectedTransactionItemId"
+              @change="selectTransactionItem"
+              class="input-modern focus:ring-accent-400 w-full"
+              required
+            >
+              <option value="">Choose an item...</option>
+              <option
+                v-for="item in items"
+                :key="item.id"
+                :value="item.id"
+              >
+                {{ item.name }} ({{ item.sku }}) - Current: {{ item.currentStock }} {{ item.unit }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Item Info -->
+          <div v-if="transactionItem" class="bg-gray-800/50 border border-gray-700/50 rounded-xl p-4 mb-4">
+            <div class="flex items-center space-x-3">
+              <div class="w-12 h-12 bg-gray-700 rounded-lg flex items-center justify-center overflow-hidden">
+                <img
+                  :src="transactionItem.images?.[0]?.url || '/placeholder.svg'"
+                  :alt="transactionItem.name"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+              <div>
+                <p class="font-semibold text-white">{{ transactionItem.name }}</p>
+                <p class="text-sm text-gray-400">Current Stock: {{ transactionItem.currentStock }} {{ transactionItem.unit }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transaction Type -->
+          <div>
+            <label class="block text-sm font-semibold text-white mb-2">Transaction Type</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                @click="transactionForm.type = 'IN'"
+                :class="[
+                  'p-3 rounded-xl border-2 transition-all duration-200 text-center',
+                  transactionForm.type === 'IN'
+                    ? 'border-green-500 bg-green-500/20 text-green-300'
+                    : 'border-gray-600 bg-gray-700/50 text-gray-300 hover:border-green-500/50'
+                ]"
+              >
+                <div class="text-lg font-semibold">Stock In</div>
+                <div class="text-xs opacity-75">New Arrivals</div>
+              </button>
+              <button
+                type="button"
+                @click="transactionForm.type = 'OUT'"
+                :class="[
+                  'p-3 rounded-xl border-2 transition-all duration-200 text-center',
+                  transactionForm.type === 'OUT'
+                    ? 'border-red-500 bg-red-500/20 text-red-300'
+                    : 'border-gray-600 bg-gray-700/50 text-gray-300 hover:border-red-500/50'
+                ]"
+              >
+                <div class="text-lg font-semibold">Stock Out</div>
+                <div class="text-xs opacity-75">Sales</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quantity -->
+          <div>
+            <label class="block text-sm font-semibold text-white mb-2">Quantity</label>
+            <input
+              v-model.number="transactionForm.quantity"
+              type="number"
+              min="1"
+              class="input-modern focus:ring-accent-400 w-full"
+              placeholder="Enter quantity..."
+            />
+          </div>
+
+          <!-- Unit Cost (for IN transactions) -->
+          <div v-if="transactionForm.type === 'IN'">
+            <label class="block text-sm font-semibold text-white mb-2">Unit Cost (Optional)</label>
+            <input
+              v-model.number="transactionForm.unitCost"
+              type="number"
+              step="0.01"
+              min="0"
+              class="input-modern focus:ring-accent-400 w-full"
+              placeholder="Enter unit cost..."
+            />
+          </div>
+
+          <!-- Reference -->
+          <div>
+            <label class="block text-sm font-semibold text-white mb-2">Reference (Optional)</label>
+            <input
+              v-model="transactionForm.reference"
+              type="text"
+              class="input-modern focus:ring-accent-400 w-full"
+              placeholder="PO number, invoice, etc."
+            />
+          </div>
+
+          <!-- Notes -->
+          <div>
+            <label class="block text-sm font-semibold text-white mb-2">Notes (Optional)</label>
+            <textarea
+              v-model="transactionForm.notes"
+              rows="3"
+              class="input-modern focus:ring-accent-400 resize-none w-full"
+              placeholder="Additional notes..."
+            ></textarea>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex space-x-4 pt-6">
+            <button
+              type="button"
+              @click="closeTransactionModal"
+              class="flex-1 btn-secondary"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              :disabled="!canSubmitTransaction"
+              :class="[
+                'flex-1 px-6 py-3 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center space-x-2',
+                canSubmitTransaction
+                  ? 'bg-accent-600 hover:bg-accent-700 text-white shadow-lg hover:shadow-accent-500/25 hover:scale-105'
+                  : 'bg-gray-600/50 text-gray-400 cursor-not-allowed'
+              ]"
+            >
+              <span>Record Transaction</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- Delete Item Confirmation Modal -->
     <div
       v-if="showDeleteItemModal"
@@ -1270,8 +1779,14 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, defineEmits } from 'vue'
 import { Package, Search, Plus, X, Shirt, Users, TrendingUp, AlertTriangle, Loader2 } from 'lucide-vue-next'
+import CategoryDistributionChart from './CategoryDistributionChart.vue'
+import StockStatusChart from './StockStatusChart.vue'
+import TopItemsChart from './TopItemsChart.vue'
+import LowStockAlerts from './LowStockAlerts.vue'
+import StockLevelOverview from './StockLevelOverview.vue'
+import CriticalStockItems from './CriticalStockItems.vue'
 
 // Authentication state
 const authToken = ref('')
@@ -1289,11 +1804,28 @@ const selectedCategory = ref('All Items')
 const sortBy = ref('createdAt')
 const sortOrder = ref('desc')
 const showAddModal = ref(false)
+
+// Dashboard view controls
+const viewMode = ref('overview') // 'overview' or 'detailed'
+const showAnalytics = ref(false) // collapsible analytics section
+
+
+// Filter panel data
+const selectedFilterCategories = ref([])
+const selectedStockStatus = ref('')
+const priceRange = ref({ min: '', max: '' })
+const showFilterPanel = ref(false)
+
+// Temporary filter values for the panel
+const tempSelectedCategories = ref([])
+const tempStockStatus = ref('')
+const tempPriceRange = ref({ min: '', max: '' })
 const showEditModal = ref(false)
 const showAddCategoryModal = ref(false)
 const showLogoutModal = ref(false)
 const showDeleteItemModal = ref(false)
 const showUserDropdown = ref(false)
+const showManagementDropdown = ref(false)
 const selectedItem = ref(null)
 const itemToDelete = ref(null)
 const editItem = ref(null)
@@ -1301,6 +1833,21 @@ const currentPage = ref(1)
 const itemsPerPage = ref(10)
 const totalItems = ref(0)
 const totalPages = ref(0)
+
+// Mobile responsiveness
+const showMobileSidebar = ref(false)
+
+// Stock transaction modal
+const showTransactionModal = ref(false)
+const transactionItem = ref(null)
+const transactionForm = ref({
+  type: 'IN',
+  quantity: 1,
+  unitCost: 0,
+  reference: '',
+  notes: ''
+})
+const selectedTransactionItemId = ref('')
 
 // Categories
 const categories = ref([])
@@ -1336,8 +1883,24 @@ const stats = ref([
     value: '$0',
     change: '0%',
     icon: TrendingUp,
-    bgColor: 'bg-gradient-to-br from-purple-500/20 to-pink-600/30',
-    iconColor: 'text-purple-400'
+    bgColor: 'bg-gradient-to-br from-accent-500/20 to-secondary-600/30',
+    iconColor: 'text-accent-400'
+  },
+  {
+    title: 'Total Sales',
+    value: '0',
+    change: '0%',
+    icon: TrendingUp,
+    bgColor: 'bg-gradient-to-br from-green-500/20 to-emerald-600/30',
+    iconColor: 'text-green-400'
+  },
+  {
+    title: 'Recent Sales',
+    value: '0',
+    change: '0%',
+    icon: TrendingUp,
+    bgColor: 'bg-gradient-to-br from-cyan-500/20 to-blue-600/30',
+    iconColor: 'text-cyan-400'
   }
 ])
 
@@ -1346,7 +1909,9 @@ const previousStats = ref({
   totalItems: 0,
   lowStockItems: 0,
   totalCategories: 0,
-  totalInventoryValue: 0
+  totalInventoryValue: 0,
+  totalTransactions: 0,
+  recentTransactions: 0
 })
 
 // Current stats for reset operations
@@ -1360,6 +1925,19 @@ const currentStatsRef = ref({
 // Inventory items
 const items = ref([])
 
+// Chart data
+const categoryDistribution = ref([])
+const stockStatusDistribution = ref({
+  inStock: 0,
+  lowStock: 0,
+  outOfStock: 0
+})
+const topItemsByValue = ref([])
+
+// Low stock alerts data
+const lowStockAlerts = ref([])
+const lowStockRefreshTrigger = ref(0)
+
 // New item form
 const newItem = ref({
   name: '',
@@ -1367,7 +1945,7 @@ const newItem = ref({
   sku: '',
   categoryId: '',
   unit: 'piece',
-  minStock: 0,
+  minStock: 5,
   maxStock: null,
   currentStock: 0,
   unitCost: 0,
@@ -1382,7 +1960,7 @@ const editItemForm = ref({
   sku: '',
   categoryId: '',
   unit: 'piece',
-  minStock: 0,
+  minStock: 5,
   maxStock: null,
   currentStock: 0,
   unitCost: 0,
@@ -1402,11 +1980,22 @@ const newCategory = ref({
  const categoryError = ref('')
 
 // Category deletion state
-  const showDeleteCategoryModal = ref(false)
-  const categoryToDelete = ref(null)
-  const selectedCategoryForDeletion = ref('')
-  const isDeletingCategory = ref(false)
-  const deleteCategoryError = ref('')
+   const showDeleteCategoryModal = ref(false)
+   const categoryToDelete = ref(null)
+   const selectedCategoryForDeletion = ref('')
+   const isDeletingCategory = ref(false)
+   const deleteCategoryError = ref('')
+
+// Category edit state
+const showEditCategoryModal = ref(false)
+const editCategory = ref({
+  name: '',
+  description: '',
+  isActive: true
+})
+const selectedCategoryForEdit = ref('')
+const isUpdatingCategory = ref(false)
+const editCategoryError = ref('')
 
 // Logout state
 const isLoggingOut = ref(false)
@@ -1445,7 +2034,9 @@ const loadPreviousStats = () => {
         totalItems: 0,
         lowStockItems: 0,
         totalCategories: 0,
-        totalInventoryValue: 0
+        totalInventoryValue: 0,
+        totalTransactions: 0,
+        recentTransactions: 0
       }
     }
   }
@@ -1488,7 +2079,9 @@ const clearPreviousStats = () => {
     totalItems: 0,
     lowStockItems: 0,
     totalCategories: 0,
-    totalInventoryValue: 0
+    totalInventoryValue: 0,
+    totalTransactions: 0,
+    recentTransactions: 0
   }
   console.log('Previous stats cleared completely for fresh baseline')
 }
@@ -1570,6 +2163,14 @@ const cancelLogout = () => {
 const toggleUserDropdown = () => {
   showUserDropdown.value = !showUserDropdown.value
 }
+
+const toggleManagementDropdown = () => {
+  showManagementDropdown.value = !showManagementDropdown.value
+}
+
+
+
+
 
 // Define emits
 const emit = defineEmits(['logout'])
@@ -1692,10 +2293,10 @@ const refreshToken = async () => {
    return null // Valid SKU
  }
 
-const fetchItems = async (page = 1, search = '', categoryId = null) => {
+const fetchItems = async (page = 1, search = '', categoryId = null, filters = {}) => {
   try {
     console.log('=== FETCH ITEMS START ===')
-    console.log('fetchItems: Parameters - page:', page, 'search:', search, 'categoryId:', categoryId)
+    console.log('fetchItems: Parameters - page:', page, 'search:', search, 'categoryId:', categoryId, 'filters:', filters)
     console.log('fetchItems: Current auth state - isAuthenticated:', isAuthenticated.value, 'hasToken:', !!authToken.value)
     isLoading.value = true
     error.value = ''
@@ -1708,9 +2309,23 @@ const fetchItems = async (page = 1, search = '', categoryId = null) => {
     })
 
     if (search) params.append('search', search)
-    if (categoryId && categoryId !== 'All Items') {
+
+    // Handle category filtering
+    if (filters.categoryIds && filters.categoryIds.length > 0) {
+      // Multiple categories selected
+      params.append('categoryIds', filters.categoryIds.join(','))
+    } else if (categoryId && categoryId !== 'All Items') {
+      // Single category from sidebar
       const category = categories.value.find(c => c.name === categoryId)
       if (category) params.append('categoryId', category.id)
+    }
+
+    // Add advanced filters
+    if (filters.priceMin !== undefined && filters.priceMin !== '') {
+      params.append('priceMin', filters.priceMin.toString())
+    }
+    if (filters.priceMax !== undefined && filters.priceMax !== '') {
+      params.append('priceMax', filters.priceMax.toString())
     }
 
     console.log('fetchItems: Final URL params:', params.toString())
@@ -1807,7 +2422,9 @@ const fetchStats = async () => {
       totalItems: statsData.totalItems || 0,
       lowStockItems: statsData.lowStockItems || 0,
       totalCategories: statsData.totalCategories || 0,
-      totalInventoryValue: statsData.totalInventoryValue || 0
+      totalInventoryValue: statsData.totalInventoryValue || 0,
+      totalTransactions: statsData.totalTransactions || 0,
+      recentTransactions: statsData.recentTransactions || 0
     }
 
     // Store current stats for reset operations
@@ -1818,15 +2435,28 @@ const fetchStats = async () => {
     stats.value[1].change = calculatePercentageChange(currentStats.lowStockItems, previousStats.value.lowStockItems)
     stats.value[2].change = calculatePercentageChange(currentStats.totalCategories, previousStats.value.totalCategories)
     stats.value[3].change = calculatePercentageChange(currentStats.totalInventoryValue, previousStats.value.totalInventoryValue)
+    stats.value[4].change = calculatePercentageChange(currentStats.totalTransactions, previousStats.value.totalTransactions)
+    stats.value[5].change = calculatePercentageChange(currentStats.recentTransactions, previousStats.value.recentTransactions)
 
     // Update current values
     stats.value[0].value = currentStats.totalItems.toString()
     stats.value[1].value = currentStats.lowStockItems.toString()
     stats.value[2].value = currentStats.totalCategories.toString()
     stats.value[3].value = currentStats.totalInventoryValue ? `$${currentStats.totalInventoryValue.toLocaleString()}` : '$0'
+    stats.value[4].value = currentStats.totalTransactions.toString()
+    stats.value[5].value = currentStats.recentTransactions.toString()
 
     // Save current stats for next calculation
     saveCurrentStats(currentStats)
+
+    // Store chart data
+    categoryDistribution.value = data.data.categoryDistribution || []
+    stockStatusDistribution.value = data.data.stockStatusDistribution || {
+      inStock: 0,
+      lowStock: 0,
+      outOfStock: 0
+    }
+    topItemsByValue.value = data.data.topItemsByValue || []
 
     return data.data
   } catch (error) {
@@ -1836,33 +2466,65 @@ const fetchStats = async () => {
   }
 }
 
+const fetchLowStockAlerts = async () => {
+  try {
+    const data = await apiCall('/reports/low-stock')
+    if (data.success) {
+      lowStockAlerts.value = data.data.alerts || []
+      lowStockRefreshTrigger.value++
+    }
+  } catch (error) {
+    console.error('Failed to fetch low stock alerts:', error)
+    // Don't set main error for low stock alerts, just log it
+  }
+}
+
 const createItem = async (itemData) => {
   try {
+    // Filter out null/undefined optional fields to prevent Zod validation issues
+    const cleanedData = { ...itemData }
+    if (cleanedData.maxStock === null || cleanedData.maxStock === undefined) {
+      delete cleanedData.maxStock
+    }
+    if (cleanedData.description === '') {
+      delete cleanedData.description
+    }
+    if (cleanedData.sku === '') {
+      cleanedData.sku = undefined
+    }
+
     console.log('=== CLIENT CREATE ITEM DEBUG ===')
-    console.log('itemData being sent:', JSON.stringify(itemData, null, 2))
+    console.log('Original itemData:', JSON.stringify(itemData, null, 2))
+    console.log('Cleaned itemData being sent:', JSON.stringify(cleanedData, null, 2))
     console.log('itemData types:', {
-      name: typeof itemData.name,
-      description: typeof itemData.description,
-      sku: typeof itemData.sku,
-      categoryId: typeof itemData.categoryId,
-      unit: typeof itemData.unit,
-      minStock: typeof itemData.minStock,
-      maxStock: typeof itemData.maxStock,
-      currentStock: typeof itemData.currentStock,
-      unitCost: typeof itemData.unitCost,
-      sellingPrice: typeof itemData.sellingPrice,
-      isActive: typeof itemData.isActive
+      name: typeof cleanedData.name,
+      description: typeof cleanedData.description,
+      sku: typeof cleanedData.sku,
+      categoryId: typeof cleanedData.categoryId,
+      unit: typeof cleanedData.unit,
+      minStock: typeof cleanedData.minStock,
+      maxStock: typeof cleanedData.maxStock,
+      currentStock: typeof cleanedData.currentStock,
+      unitCost: typeof cleanedData.unitCost,
+      sellingPrice: typeof cleanedData.sellingPrice,
+      isActive: typeof cleanedData.isActive
     })
     console.log('=== CLIENT CREATE ITEM DEBUG END ===')
 
     isLoading.value = true
     const data = await apiCall('/items', {
       method: 'POST',
-      body: JSON.stringify(itemData)
+      body: JSON.stringify(cleanedData)
     })
 
-    await fetchItems(currentPage.value, searchQuery.value, selectedCategory.value)
+    const filters = {
+      categoryIds: selectedFilterCategories.value,
+      priceMin: priceRange.value.min || '',
+      priceMax: priceRange.value.max || ''
+    }
+    await fetchItems(currentPage.value, searchQuery.value, selectedCategory.value, filters)
     await fetchStats()
+    await fetchLowStockAlerts()
     return data.data
   } catch (error) {
     console.error('Failed to create item:', error)
@@ -1909,8 +2571,14 @@ const updateItemAPI = async (id, itemData) => {
     console.log('updateItemAPI: Response message:', data?.message)
     console.log('updateItemAPI: Response data:', data?.data)
 
-    await fetchItems(currentPage.value, searchQuery.value, selectedCategory.value)
+    const filters = {
+      categoryIds: selectedFilterCategories.value,
+      priceMin: priceRange.value.min || '',
+      priceMax: priceRange.value.max || ''
+    }
+    await fetchItems(currentPage.value, searchQuery.value, selectedCategory.value, filters)
     await fetchStats()
+    await fetchLowStockAlerts()
     console.log('=== UPDATE ITEM API END (SUCCESS) ===')
     return data.data
   } catch (error) {
@@ -1944,7 +2612,8 @@ const deleteItemAPI = async (id) => {
     // Refresh stats and categories first
     await Promise.all([
       fetchStats(),
-      fetchCategories()
+      fetchCategories(),
+      fetchLowStockAlerts()
     ])
 
     // Clear previous stats to establish fresh baseline for percentage calculations
@@ -1961,11 +2630,21 @@ const deleteItemAPI = async (id) => {
       // If we deleted the last item on the page, go to the previous page
       const newPage = Math.max(1, currentPage.value - 1)
       console.log('deleteItemAPI: Adjusting to previous page:', newPage)
-      await fetchItems(newPage, searchQuery.value, selectedCategory.value)
+      const filters = {
+        categoryIds: selectedFilterCategories.value,
+        priceMin: priceRange.value.min || '',
+        priceMax: priceRange.value.max || ''
+      }
+      await fetchItems(newPage, searchQuery.value, selectedCategory.value, filters)
     } else {
       // Otherwise, refresh the current page
       console.log('deleteItemAPI: Refreshing current page:', currentPage.value)
-      await fetchItems(currentPage.value, searchQuery.value, selectedCategory.value)
+      const filters = {
+        categoryIds: selectedFilterCategories.value,
+        priceMin: priceRange.value.min || '',
+        priceMax: priceRange.value.max || ''
+      }
+      await fetchItems(currentPage.value, searchQuery.value, selectedCategory.value, filters)
     }
 
     console.log('deleteItemAPI: Items refreshed successfully')
@@ -2046,6 +2725,48 @@ const createCategoryAPI = async (categoryData) => {
   }
 }
 
+const updateCategoryAPI = async (categoryId, categoryData) => {
+  try {
+    isUpdatingCategory.value = true
+    editCategoryError.value = ''
+
+    const data = await apiCall(`/categories/${categoryId}`, {
+      method: 'PUT',
+      body: JSON.stringify(categoryData)
+    })
+
+    console.log('Category updated successfully:', data)
+    return data.data
+  } catch (error) {
+    console.error('Failed to update category:', error)
+    console.error('Error status:', error?.status || error?.statusCode)
+    console.error('Error message:', error?.message)
+    console.error('Error data:', error?.data)
+
+    // Handle specific error types with better user feedback
+    const statusCode = error?.status || error?.statusCode || error?.data?.statusCode
+    if (statusCode === 409) {
+      const errorMessage = error?.data?.message || error?.message || 'Category name already exists'
+      editCategoryError.value = `Cannot update category: ${errorMessage}. Please choose a different name.`
+    } else if (statusCode === 400) {
+      const errorMessage = error?.data?.message || error?.message || 'Invalid category data'
+      editCategoryError.value = `Cannot update category: ${errorMessage}. Please check your input.`
+    } else if (statusCode === 403) {
+      const errorMessage = error?.data?.message || error?.message || 'Insufficient permissions'
+      editCategoryError.value = `Cannot update category: ${errorMessage}. Admin or manager role required.`
+    } else if (statusCode === 404) {
+      const errorMessage = error?.data?.message || error?.message || 'Category not found'
+      editCategoryError.value = `Category not found: ${errorMessage}`
+    } else {
+      editCategoryError.value = error?.data?.message || error?.message || 'Failed to update category'
+    }
+
+    throw error
+  } finally {
+    isUpdatingCategory.value = false
+  }
+}
+
 const deleteCategoryAPI = async (categoryId) => {
   try {
     isDeletingCategory.value = true
@@ -2083,8 +2804,9 @@ const initializeData = async () => {
   try {
     await Promise.all([
       fetchCategories(),
-      fetchItems(),
-      fetchStats()
+      fetchItems(1, '', 'All Items', {}),
+      fetchStats(),
+      fetchLowStockAlerts()
     ])
   } catch (error) {
     console.error('Failed to initialize data:', error)
@@ -2122,6 +2844,7 @@ onMounted(async () => {
     const dropdown = event.target.closest('.relative')
     if (!dropdown) {
       showUserDropdown.value = false
+      showManagementDropdown.value = false
     }
   }
 
@@ -2133,7 +2856,17 @@ onMounted(async () => {
 
 // Computed properties
 const filteredItems = computed(() => {
-  return items.value
+  let filtered = items.value
+
+  // Only apply stock status filter client-side (other filters are handled server-side)
+  if (selectedStockStatus.value) {
+    filtered = filtered.filter(item => {
+      const status = getStockStatus(item).toLowerCase().replace(' ', '-')
+      return status === selectedStockStatus.value
+    })
+  }
+
+  return filtered
 })
 
 const isAuthenticated = computed(() => !!user.value)
@@ -2160,6 +2893,50 @@ const deletableCategories = computed(() => {
   return categories.value.filter(category => category._count?.items === 0)
 })
 
+const activeFilters = computed(() => {
+  const filters = []
+
+  // Category filters
+  if (selectedFilterCategories.value.length > 0) {
+    const categoryNames = selectedFilterCategories.value.map(catId => {
+      const category = categories.value.find(c => c.id === catId)
+      return category ? category.name : catId
+    }).join(', ')
+    filters.push({
+      key: 'categories',
+      label: 'Categories',
+      value: categoryNames
+    })
+  }
+
+  // Stock status filter
+  if (selectedStockStatus.value) {
+    const statusLabels = {
+      'in-stock': 'In Stock',
+      'low-stock': 'Low Stock',
+      'out-of-stock': 'Out of Stock'
+    }
+    filters.push({
+      key: 'stockStatus',
+      label: 'Stock Status',
+      value: statusLabels[selectedStockStatus.value] || selectedStockStatus.value
+    })
+  }
+
+  // Price range filter
+  if (priceRange.value.min !== '' || priceRange.value.max !== '') {
+    const min = priceRange.value.min ? `$${priceRange.value.min}` : '0'
+    const max = priceRange.value.max ? `$${priceRange.value.max}` : '∞'
+    filters.push({
+      key: 'priceRange',
+      label: 'Price Range',
+      value: `${min} - ${max}`
+    })
+  }
+
+  return filters
+})
+
 const unitOptions = computed(() => [
   { value: 'piece', label: 'Piece' },
   { value: 'kg', label: 'Kilogram' },
@@ -2168,6 +2945,53 @@ const unitOptions = computed(() => [
   { value: 'pack', label: 'Pack' },
   { value: 'set', label: 'Set' }
 ])
+
+// Filter methods
+const applyFilters = () => {
+  selectedFilterCategories.value = [...tempSelectedCategories.value]
+  selectedStockStatus.value = tempStockStatus.value
+  priceRange.value = { ...tempPriceRange.value }
+
+  // Build filter object for server-side filtering
+  const filters = {
+    categoryIds: selectedFilterCategories.value,
+    priceMin: priceRange.value.min || '',
+    priceMax: priceRange.value.max || ''
+  }
+
+  // Fetch items with server-side filters
+  fetchItems(1, searchQuery.value, selectedCategory.value, filters)
+}
+
+const resetFilters = () => {
+  tempSelectedCategories.value = []
+  tempStockStatus.value = ''
+  tempPriceRange.value = { min: '', max: '' }
+}
+
+const removeFilter = (filterKey) => {
+  if (filterKey === 'categories') {
+    selectedFilterCategories.value = []
+    tempSelectedCategories.value = []
+  } else if (filterKey === 'stockStatus') {
+    selectedStockStatus.value = ''
+    tempStockStatus.value = ''
+  } else if (filterKey === 'priceRange') {
+    priceRange.value = { min: '', max: '' }
+    tempPriceRange.value = { min: '', max: '' }
+  }
+  handleSearch()
+}
+
+const clearAllFilters = () => {
+  selectedFilterCategories.value = []
+  selectedStockStatus.value = ''
+  priceRange.value = { min: '', max: '' }
+  tempSelectedCategories.value = []
+  tempStockStatus.value = ''
+  tempPriceRange.value = { min: '', max: '' }
+  handleSearch()
+}
 
 // Methods
 const addNewItem = async () => {
@@ -2280,6 +3104,7 @@ const addNewCategory = async () => {
     // Refresh categories and stats to show the new category
     await fetchCategories()
     await fetchStats()
+    await fetchLowStockAlerts()
 
     console.log('Category added successfully:', categoryData)
   } catch (error) {
@@ -2289,6 +3114,53 @@ const addNewCategory = async () => {
     // The error message is already set in createCategoryAPI function
     // Don't close the modal so user can fix the issue
     console.log('Add category failed, modal will remain open for user to fix issues')
+  }
+}
+
+const selectCategoryForEdit = (categoryId) => {
+  selectedCategoryForEdit.value = categoryId
+  const category = categories.value.find(c => c.id === categoryId)
+  if (category) {
+    editCategory.value = {
+      name: category.name,
+      description: category.description || '',
+      isActive: category.isActive
+    }
+  }
+}
+
+const updateCategory = async () => {
+  if (!selectedCategoryForEdit.value) return
+
+  try {
+    const categoryData = {
+      name: editCategory.value.name,
+      description: editCategory.value.description,
+      isActive: editCategory.value.isActive
+    }
+
+    await updateCategoryAPI(selectedCategoryForEdit.value, categoryData)
+
+    // Reset form
+    editCategory.value = {
+      name: '',
+      description: '',
+      isActive: true
+    }
+    selectedCategoryForEdit.value = ''
+    editCategoryError.value = ''
+
+    // Close modal
+    showEditCategoryModal.value = false
+
+    // Refresh categories and stats
+    await fetchCategories()
+    await fetchStats()
+    await fetchLowStockAlerts()
+
+    console.log('Category updated successfully')
+  } catch (error) {
+    console.error('Failed to update category:', error)
   }
 }
 
@@ -2352,6 +3224,7 @@ const deleteCategory = async () => {
     // Refresh categories and stats to reflect the deletion
     await fetchCategories()
     await fetchStats()
+    await fetchLowStockAlerts()
 
     // Clear previous stats to establish fresh baseline for percentage calculations
     clearPreviousStats()
@@ -2359,7 +3232,12 @@ const deleteCategory = async () => {
     // If the deleted category was selected, reset to "All Items"
     if (selectedCategory.value === deletedCategoryName) {
       selectedCategory.value = 'All Items'
-      await fetchItems(1, searchQuery.value, selectedCategory.value)
+      const filters = {
+        categoryIds: selectedFilterCategories.value,
+        priceMin: priceRange.value.min || '',
+        priceMax: priceRange.value.max || ''
+      }
+      await fetchItems(1, searchQuery.value, selectedCategory.value, filters)
     }
 
     // Clear success message after 3 seconds
@@ -2588,7 +3466,12 @@ const cancelDeleteItem = () => {
 
 const handleSearch = async () => {
   try {
-    await fetchItems(1, searchQuery.value, selectedCategory.value)
+    const filters = {
+      categoryIds: selectedFilterCategories.value,
+      priceMin: priceRange.value.min || '',
+      priceMax: priceRange.value.max || ''
+    }
+    await fetchItems(1, searchQuery.value, selectedCategory.value, filters)
   } catch (error) {
     console.error('Search failed:', error)
   }
@@ -2596,7 +3479,12 @@ const handleSearch = async () => {
 
 const handleCategoryChange = async () => {
   try {
-    await fetchItems(1, searchQuery.value, selectedCategory.value)
+    const filters = {
+      categoryIds: selectedFilterCategories.value,
+      priceMin: priceRange.value.min || '',
+      priceMax: priceRange.value.max || ''
+    }
+    await fetchItems(1, searchQuery.value, selectedCategory.value, filters)
   } catch (error) {
     console.error('Category filter failed:', error)
   }
@@ -2604,7 +3492,12 @@ const handleCategoryChange = async () => {
 
 const handlePageChange = async (page) => {
   try {
-    await fetchItems(page, searchQuery.value, selectedCategory.value)
+    const filters = {
+      categoryIds: selectedFilterCategories.value,
+      priceMin: priceRange.value.min || '',
+      priceMax: priceRange.value.max || ''
+    }
+    await fetchItems(page, searchQuery.value, selectedCategory.value, filters)
   } catch (error) {
     console.error('Page change failed:', error)
   }
@@ -2612,7 +3505,12 @@ const handlePageChange = async (page) => {
 
 const handleSortChange = async () => {
   try {
-    await fetchItems(1, searchQuery.value, selectedCategory.value)
+    const filters = {
+      categoryIds: selectedFilterCategories.value,
+      priceMin: priceRange.value.min || '',
+      priceMax: priceRange.value.max || ''
+    }
+    await fetchItems(1, searchQuery.value, selectedCategory.value, filters)
   } catch (error) {
     console.error('Sort change failed:', error)
   }
@@ -2698,6 +3596,102 @@ const resetImageUpload = () => {
   selectedImageFile.value = null
   imagePreview.value = ''
 }
+
+// Stock transaction functions
+const openStockInModal = () => {
+  transactionForm.value = {
+    type: 'IN',
+    quantity: 1,
+    unitCost: 0,
+    reference: '',
+    notes: ''
+  }
+  transactionItem.value = null
+  showTransactionModal.value = true
+}
+
+const closeTransactionModal = () => {
+  showTransactionModal.value = false
+  transactionItem.value = null
+  selectedTransactionItemId.value = ''
+  transactionForm.value = {
+    type: 'IN',
+    quantity: 1,
+    unitCost: 0,
+    reference: '',
+    notes: ''
+  }
+}
+
+const selectTransactionItem = () => {
+  if (selectedTransactionItemId.value) {
+    transactionItem.value = items.value.find(item => item.id === selectedTransactionItemId.value) || null
+  } else {
+    transactionItem.value = null
+  }
+}
+
+const recordTransaction = async () => {
+  try {
+    // Validate required fields
+    if (!selectedTransactionItemId.value) {
+      error.value = 'Please select an item'
+      return
+    }
+
+    if (!transactionForm.value.quantity || transactionForm.value.quantity < 1) {
+      error.value = 'Quantity must be at least 1'
+      return
+    }
+
+    if (transactionForm.value.type === 'IN' && (transactionForm.value.unitCost < 0)) {
+      error.value = 'Unit cost must be non-negative for stock in transactions'
+      return
+    }
+
+    const transactionData = {
+      itemId: selectedTransactionItemId.value,
+      type: transactionForm.value.type,
+      quantity: transactionForm.value.quantity,
+      unitCost: transactionForm.value.type === 'IN' ? transactionForm.value.unitCost : undefined,
+      reference: transactionForm.value.reference || undefined,
+      notes: transactionForm.value.notes || undefined
+    }
+
+    const response = await apiCall('/transactions', {
+      method: 'POST',
+      body: JSON.stringify(transactionData)
+    })
+
+    if (response.success) {
+      success.value = `Stock ${transactionForm.value.type.toLowerCase()} transaction recorded successfully`
+      closeTransactionModal()
+
+      // Refresh data
+      await fetchItems(currentPage.value, searchQuery.value, selectedCategory.value, {
+        categoryIds: selectedFilterCategories.value,
+        priceMin: priceRange.value.min || '',
+        priceMax: priceRange.value.max || ''
+      })
+      await fetchStats()
+      await fetchLowStockAlerts()
+
+      // Clear success message after 3 seconds
+      setTimeout(() => {
+        success.value = ''
+      }, 3000)
+    }
+  } catch (error) {
+    console.error('Failed to record transaction:', error)
+    error.value = error?.data?.message || error?.message || 'Failed to record transaction'
+  }
+}
+
+// Computed property for transaction form validation
+const canSubmitTransaction = computed(() => {
+  return transactionForm.value.quantity >= 1 &&
+         (transactionForm.value.type !== 'IN' || transactionForm.value.unitCost >= 0)
+})
 </script>
 
 <style scoped>
@@ -2707,7 +3701,7 @@ input[type="file"] {
 }
 
 input[type="file"]::-webkit-file-upload-button {
-  background: #7c3aed; /* purple-600 */
+  background: #ea580c; /* accent-600 */
   color: white;
   border: none;
   padding: 0.5rem 1rem;
@@ -2719,6 +3713,115 @@ input[type="file"]::-webkit-file-upload-button {
 }
 
 input[type="file"]::-webkit-file-upload-button:hover {
-  background: #6d28d9; /* purple-700 */
+  background: #c2410c; /* accent-700 */
+}
+
+/* Select dropdown styling to match dark theme */
+select.input-modern {
+  color: white;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+select.input-modern option {
+  color: white;
+  background-color: rgba(38, 38, 38, 0.95);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 8px 12px;
+}
+
+select.input-modern option:hover,
+select.input-modern option:focus {
+  background-color: rgba(147, 51, 234, 0.2);
+  color: white;
+}
+
+/* Modern filter dropdowns */
+select[multiple] {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.5rem;
+  color: white;
+  padding: 0.5rem;
+  backdrop-filter: blur(8px);
+}
+
+select[multiple] option {
+  background-color: rgba(38, 38, 38, 0.95);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 4px;
+  margin: 2px 0;
+}
+
+select[multiple] option:checked {
+  background-color: rgba(147, 51, 234, 0.3);
+  color: white;
+}
+
+select[multiple]:focus {
+  outline: none;
+  border-color: rgba(147, 51, 234, 0.5);
+  box-shadow: 0 0 0 2px rgba(147, 51, 234, 0.2);
+}
+
+/* Filter panel animations */
+.filter-panel-enter-active,
+.filter-panel-leave-active {
+  transition: all 0.3s ease;
+}
+
+.filter-panel-enter-from {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.filter-panel-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+/* Analytics section animations */
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile-specific improvements */
+@media (max-width: 640px) {
+  /* Ensure proper spacing on mobile */
+  .card-glass, .card-glass-hover {
+    @apply mx-2;
+  }
+
+  /* Improve touch targets */
+  button, .btn-primary, .btn-secondary, .btn-danger {
+    @apply min-h-[44px];
+  }
+
+  /* Better text scaling */
+  .text-3xl {
+    @apply text-2xl;
+  }
+
+  /* Improve grid spacing on mobile */
+  .grid {
+    @apply gap-3;
+  }
+
+  /* Mobile filter panel */
+  select[multiple] {
+    font-size: 14px;
+  }
 }
 </style>

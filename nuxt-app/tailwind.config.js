@@ -19,7 +19,8 @@ export default {
         'oswald': ['Oswald', 'sans-serif'],
       },
       colors: {
-        // Dynamic theme colors that will be overridden by CSS variables
+        // Drip Fit Co. Branding - Urban Fitness Theme
+        // Primary: Deep Charcoal/Black for sophistication
         primary: {
           50: 'rgb(var(--color-primary-50) / <alpha-value>)',
           100: 'rgb(var(--color-primary-100) / <alpha-value>)',
@@ -32,6 +33,7 @@ export default {
           800: 'rgb(var(--color-primary-800) / <alpha-value>)',
           900: 'rgb(var(--color-primary-900) / <alpha-value>)',
         },
+        // Secondary: Electric Blue for energy and trust
         secondary: {
           50: 'rgb(var(--color-secondary-50) / <alpha-value>)',
           100: 'rgb(var(--color-secondary-100) / <alpha-value>)',
@@ -44,6 +46,7 @@ export default {
           800: 'rgb(var(--color-secondary-800) / <alpha-value>)',
           900: 'rgb(var(--color-secondary-900) / <alpha-value>)',
         },
+        // Accent: Vibrant Orange for energy and action
         accent: {
           50: 'rgb(var(--color-accent-50) / <alpha-value>)',
           100: 'rgb(var(--color-accent-100) / <alpha-value>)',

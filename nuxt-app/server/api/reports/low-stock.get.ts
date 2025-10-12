@@ -73,11 +73,9 @@ export default defineEventHandler(async (event) => {
       const maxStock = item.maxStock || 0
       const deficit = minStock - stockLevel
 
-      let severity: 'critical' | 'warning' | 'info' = 'info'
+      let severity: 'critical' | 'warning' | 'info' = 'critical'
       if (stockLevel === 0) {
         severity = 'critical'
-      } else if (deficit > minStock * 0.5) {
-        severity = 'warning'
       }
 
       return {
@@ -115,14 +113,8 @@ export default defineEventHandler(async (event) => {
       acc[categoryId].itemCount++
       acc[categoryId].totalValue += item.currentStock * item.unitCost
 
-      const stockLevel = item.currentStock
-      const deficit = item.minStock - stockLevel
-
-      if (stockLevel === 0) {
-        acc[categoryId].criticalCount++
-      } else if (deficit > item.minStock * 0.5) {
-        acc[categoryId].warningCount++
-      }
+      // All low stock items are now considered critical
+      acc[categoryId].criticalCount++
 
       return acc
     }, {})

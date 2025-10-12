@@ -95,6 +95,26 @@ export default defineEventHandler(async (event) => {
       }
     })
 
+    // Record initial stock as IN transaction if currentStock > 0
+    if (validatedData.currentStock > 0) {
+      const user = event.context.user
+      if (user?.id) {
+        await prisma.inventoryTransaction.create({
+          data: {
+            itemId: item.id,
+            userId: user.id,
+            type: 'IN',
+            quantity: validatedData.currentStock,
+            previousStock: 0,
+            newStock: validatedData.currentStock,
+            unitCost: validatedData.unitCost,
+            reference: 'Initial Stock',
+            notes: 'Item creation with initial stock'
+          }
+        })
+      }
+    }
+
     return {
       success: true,
       message: 'Item created successfully',

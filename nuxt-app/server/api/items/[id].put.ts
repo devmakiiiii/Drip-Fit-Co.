@@ -80,6 +80,22 @@ export default defineEventHandler(async (event) => {
     console.log('Update item: Update data:', validatedData)
     console.log('Update item: Item ID:', id)
 
+    // Check if currentStock is being updated
+    const stockChanged = validatedData.currentStock !== undefined && validatedData.currentStock !== existingItem.currentStock
+    let stockDifference = 0
+    let transactionType: 'IN' | 'OUT' | null = null
+
+    if (stockChanged && validatedData.currentStock !== undefined) {
+      stockDifference = validatedData.currentStock - existingItem.currentStock
+      transactionType = stockDifference > 0 ? 'IN' : 'OUT'
+      console.log('Update item: Stock change detected:', {
+        oldStock: existingItem.currentStock,
+        newStock: validatedData.currentStock,
+        difference: stockDifference,
+        type: transactionType
+      })
+    }
+
     const item = await prisma.item.update({
       where: { id },
       data: validatedData,
@@ -105,6 +121,27 @@ export default defineEventHandler(async (event) => {
 
     console.log('Update item: Database update successful')
     console.log('Update item: Updated item data:', item)
+
+    // Record stock change as transaction if stock was modified
+    if (stockChanged && transactionType && stockDifference !== 0) {
+      const user = event.context.user
+      if (user?.id) {
+        await prisma.inventoryTransaction.create({
+          data: {
+            itemId: item.id,
+            userId: user.id,
+            type: transactionType,
+            quantity: Math.abs(stockDifference),
+            previousStock: existingItem.currentStock,
+            newStock: item.currentStock,
+            unitCost: item.unitCost,
+            reference: 'Manual Stock Update',
+            notes: `Stock ${transactionType === 'IN' ? 'increased' : 'decreased'} by ${Math.abs(stockDifference)} ${item.unit}`
+          }
+        })
+        console.log('Update item: Transaction recorded for stock change')
+      }
+    }
 
     const response = {
       success: true,

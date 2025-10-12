@@ -1,7 +1,7 @@
 <template>
   <div v-if="isAuthenticated" class="min-h-screen w-screen overflow-auto relative" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 41, 59, 0.9) 50%, rgba(15, 23, 42, 0.85) 100%), url('/images/download.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed;">
-    <!-- Animated background overlay -->
-    <div class="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-blue-900/10 to-emerald-900/20 animate-pulse"></div>
+    <!-- Animated background overlay - Drip Fit Co. Branding -->
+    <div class="absolute inset-0 bg-gradient-to-br from-primary-900/30 via-secondary-900/20 to-accent-900/25 animate-pulse"></div>
 
     <!-- Subtle pattern overlay -->
     <div class="absolute inset-0 opacity-5" style="background-image: radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 2px, transparent 2px), radial-gradient(circle at 75% 75%, rgba(255,255,255,0.1) 2px, transparent 2px); background-size: 50px 50px;"></div>
