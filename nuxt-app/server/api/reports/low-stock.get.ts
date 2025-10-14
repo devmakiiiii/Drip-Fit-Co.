@@ -61,10 +61,10 @@ export default defineEventHandler(async (event) => {
       ]
     })
 
-    // Filter items where currentStock <= minStock if no threshold was provided
+    // Filter items where currentStock <= 10 if no threshold was provided
     const filteredItems = threshold
       ? lowStockItems
-      : lowStockItems.filter(item => item.currentStock <= item.minStock)
+      : lowStockItems.filter(item => item.currentStock <= 10)
 
     // Calculate stock levels and alerts
     const alerts = filteredItems.map((item: any) => {

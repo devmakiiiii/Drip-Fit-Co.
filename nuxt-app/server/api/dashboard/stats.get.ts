@@ -52,29 +52,18 @@ export default defineEventHandler(async (event) => {
 
     try {
 
-      // In stock items (current stock > min stock)
-      const inStockResult = await prisma.$queryRaw<{ count: number }[]>`
-        SELECT COUNT(*) as count
-        FROM items
-        WHERE currentStock > minStock AND isActive = true
-      `
-      inStockItems = Number(inStockResult[0]?.count || 0)
+      // Use Prisma queries instead of raw SQL to avoid column name issues
+      const allActiveItems = await prisma.item.findMany({
+        where: { isActive: true },
+        select: {
+          id: true,
+          currentStock: true
+        }
+      })
 
-      // Low stock items (current stock <= min stock and current stock > 0)
-      const lowStockResult = await prisma.$queryRaw<{ count: number }[]>`
-        SELECT COUNT(*) as count
-        FROM items
-        WHERE currentStock <= minStock AND currentStock > 0 AND isActive = true
-      `
-      lowStockItems = Number(lowStockResult[0]?.count || 0)
-
-      // Out of stock items (current stock = 0)
-      const outOfStockResult = await prisma.$queryRaw<{ count: number }[]>`
-        SELECT COUNT(*) as count
-        FROM items
-        WHERE currentStock = 0 AND isActive = true
-      `
-      outOfStockItems = Number(outOfStockResult[0]?.count || 0)
+      inStockItems = allActiveItems.filter(item => item.currentStock > 10).length
+      lowStockItems = allActiveItems.filter(item => item.currentStock <= 10 && item.currentStock > 0).length
+      outOfStockItems = allActiveItems.filter(item => item.currentStock === 0).length
 
     } catch (sqlError) {
       // Don't throw error, use fallback values

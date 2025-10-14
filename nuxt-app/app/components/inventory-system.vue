@@ -16,15 +16,70 @@
       </div>
     </div>
       <!-- Error Alert -->
-      <div v-if="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mx-6 mt-4">
-        {{ error }}
-        <button @click="error = ''" class="float-right font-bold">×</button>
+      <div v-if="error" class="fixed top-4 right-4 bg-red-500/95 backdrop-blur-xl border border-red-400/50 text-white px-4 py-3 rounded-xl shadow-lg z-50 animate-fade-in max-w-sm">
+        <div class="flex items-start space-x-3">
+          <svg class="w-5 h-5 text-red-300 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+          </svg>
+          <div class="flex-1">
+            <p class="font-medium">{{ error }}</p>
+          </div>
+          <button @click="error = ''" class="text-red-300 hover:text-white transition-colors duration-200">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
       </div>
 
       <!-- Success Alert -->
-      <div v-if="success" class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mx-6 mt-4">
-        {{ success }}
-        <button @click="success = ''" class="float-right font-bold">×</button>
+      <div v-if="success" class="fixed top-4 right-4 bg-green-500/95 backdrop-blur-xl border border-green-400/50 text-white px-4 py-3 rounded-xl shadow-lg z-50 animate-fade-in max-w-sm">
+        <div class="flex items-start space-x-3">
+          <svg class="w-5 h-5 text-green-300 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <div class="flex-1">
+            <p class="font-medium">{{ success }}</p>
+          </div>
+          <button @click="success = ''" class="text-green-300 hover:text-white transition-colors duration-200">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Low Stock Alert - Centered -->
+      <div v-if="lowStockAlerts.length > 0 && !showLowStockAlertDismissed" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-40 animate-fade-in">
+        <div class="bg-amber-500/95 backdrop-blur-xl rounded-2xl p-8 border border-amber-400/50 text-white shadow-2xl max-w-md mx-4">
+          <div class="flex flex-col items-center space-y-4 text-center">
+            <div class="w-16 h-16 bg-amber-600/20 rounded-full flex items-center justify-center">
+              <AlertTriangle class="w-8 h-8 text-amber-300" />
+            </div>
+            <div>
+              <h3 class="text-xl font-semibold text-white mb-2">Low Stock Alert</h3>
+              <p class="text-amber-100 mb-4">
+                {{ lowStockAlerts.length }} item{{ lowStockAlerts.length > 1 ? 's' : '' }} {{ lowStockAlerts.length > 1 ? 'are' : 'is' }} running low on stock
+              </p>
+              <div class="space-y-2 max-h-32 overflow-y-auto">
+                <div v-for="alert in lowStockAlerts.slice(0, 5)" :key="alert.id" class="text-sm text-amber-200 bg-amber-600/20 rounded-lg p-2">
+                  <strong>{{ alert.name }}</strong>
+                </div>
+                <div v-if="lowStockAlerts.length > 5" class="text-xs text-amber-300">
+                  ...and {{ lowStockAlerts.length - 5 }} more items
+                </div>
+              </div>
+            </div>
+            <div class="flex space-x-3 pt-4">
+              <button @click="dismissLowStockAlert" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg transition-colors duration-200">
+                Dismiss
+              </button>
+              <button @click="goToLowStockCategory" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors duration-200">
+                View Items
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Header -->
@@ -224,8 +279,8 @@
               >
                 <Package class="w-5 h-5 group-hover:scale-110 transition-transform duration-200" aria-hidden="true" />
                 <span class="font-medium">All Items</span>
-                <span v-if="!isLoading" class="ml-auto text-sm bg-white/10 text-gray-300 px-3 py-1 rounded-full border border-white/10" aria-label="{{ totalItems }} items">
-                  {{ totalItems }}
+                <span v-if="!isLoading" class="ml-auto text-sm bg-white/10 text-gray-300 px-3 py-1 rounded-full border border-white/10" aria-label="{{ totalItemsInSystem }} items">
+                  {{ totalItemsInSystem }}
                 </span>
                 <span v-else class="ml-auto text-sm bg-white/10 text-gray-300 px-3 py-1 rounded-full border border-white/10">
                   ...
@@ -540,7 +595,7 @@
               <div class="p-6 border-b border-white/10">
                 <div class="flex items-center justify-between">
                   <h2 class="text-xl font-bold text-white">
-                    {{ isLoading ? 'Loading Inventory...' : (selectedCategory === 'All Items' ? 'Inventory Items' : selectedCategory) }}
+                    {{ isLoading ? 'Loading Inventory...' : (selectedCategory === 'All Items' ? `Inventory Items (${totalItemsInSystem})` : `${selectedCategory} (${totalItems})`) }}
                   </h2>
                   <div class="flex items-center space-x-4">
                     <select
@@ -614,7 +669,7 @@
               <div v-if="totalPages > 1" class="p-4 md:p-6 border-t border-gray-700">
                 <div class="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0">
                   <div class="text-sm text-gray-300 text-center md:text-left">
-                    Showing {{ ((currentPage - 1) * itemsPerPage) + 1 }} to {{ Math.min(currentPage * itemsPerPage, totalItems) }} of {{ totalItems }} items
+                    Showing {{ ((currentPage - 1) * itemsPerPage) + 1 }} to {{ Math.min(currentPage * itemsPerPage, totalItems) }} of {{ totalItemsInSystem }} items
                   </div>
                   <div class="flex items-center space-x-2">
                     <button
@@ -2000,6 +2055,7 @@ const topItemsByValue = ref([])
 // Low stock alerts data
 const lowStockAlerts = ref([])
 const lowStockRefreshTrigger = ref(0)
+const showLowStockAlertDismissed = ref(false)
 
 // New item form
 const newItem = ref({
@@ -2008,7 +2064,7 @@ const newItem = ref({
   sku: '',
   categoryId: '',
   unit: 'piece',
-  minStock: 5,
+  minStock: 10,
   maxStock: null,
   currentStock: 0,
   unitCost: 0,
@@ -2023,7 +2079,7 @@ const editItemForm = ref({
   sku: '',
   categoryId: '',
   unit: 'piece',
-  minStock: 5,
+  minStock: 10,
   maxStock: null,
   currentStock: 0,
   unitCost: 0,
@@ -2776,8 +2832,14 @@ const fetchLowStockAlerts = async () => {
   try {
     const data = await apiCall('/reports/low-stock')
     if (data.success) {
+      const previousAlertCount = lowStockAlerts.value.length
       lowStockAlerts.value = data.data.alerts || []
       lowStockRefreshTrigger.value++
+
+      // Reset dismissal state if there are new low stock alerts
+      if (lowStockAlerts.value.length > 0 && lowStockAlerts.value.length !== previousAlertCount) {
+        showLowStockAlertDismissed.value = false
+      }
     }
   } catch (error) {
     console.error('Failed to fetch low stock alerts:', error)
@@ -3189,6 +3251,8 @@ onMounted(async () => {
 })
 
 // Computed properties
+const totalItemsInSystem = computed(() => currentStatsRef.value.totalItems || 0)
+
 const filteredItems = computed(() => {
   let filtered = items.value
 
@@ -3317,8 +3381,11 @@ watch(() => selectedCategory.value, () => {
   let categoryId = selectedCategoryId.value
   if (selectedCategory.value === 'Needs Restock') {
     // Apply low stock filter
-    filters.stockStatus = 'low-stock'
+    selectedStockStatus.value = 'low-stock'
     categoryId = null // Search across all items for low stock
+  } else {
+    // Reset stock status filter when selecting other categories
+    selectedStockStatus.value = ''
   }
 
   fetchItems(1, searchQuery.value, categoryId, filters)
@@ -3356,6 +3423,11 @@ const removeFilter = (filterKey) => {
     return
   }
 
+  // If removing stock status filter and not in "Needs Restock" category, reset it
+  if (filterKey === 'stockStatus' && selectedCategory.value !== 'Needs Restock') {
+    selectedStockStatus.value = ''
+  }
+
   applyFilters()
 }
 
@@ -3379,6 +3451,11 @@ const clearAllFilters = () => {
     }
     fetchItems(1, searchQuery.value, null, filters)
     return
+  }
+
+  // If clearing all filters and not in "Needs Restock" category, reset stock status
+  if (selectedCategory.value !== 'Needs Restock') {
+    selectedStockStatus.value = ''
   }
 
   applyFilters()
@@ -3473,7 +3550,7 @@ const addNewItem = async () => {
       sku: '',
       categoryId: '',
       unit: 'piece',
-      minStock: 0,
+      minStock: 10,
       maxStock: null,
       currentStock: 0,
       unitCost: 0,
@@ -3962,9 +4039,11 @@ const handleCategoryChange = async () => {
     // Special handling for "Needs Restock" category
     if (selectedCategory.value === 'Needs Restock') {
       // Apply low stock filter
-      filters.stockStatus = 'low-stock'
+      selectedStockStatus.value = 'low-stock'
       await fetchItems(1, searchQuery.value, null, filters) // Search across all items for low stock
     } else {
+      // Reset stock status filter when selecting other categories
+      selectedStockStatus.value = ''
       await fetchItems(1, searchQuery.value, selectedCategoryId.value, filters)
     }
   } catch (error) {
@@ -4025,13 +4104,13 @@ const formatCurrency = (amount) => {
 
 const getStockStatus = (item) => {
   if (item.currentStock <= 0) return 'Out of Stock'
-  if (item.currentStock <= item.minStock) return 'Low Stock'
+  if (item.currentStock <= 10) return 'Low Stock'
   return 'In Stock'
 }
 
 const getStockStatusColor = (item) => {
   if (item.currentStock <= 0) return 'bg-red-100 text-red-800'
-  if (item.currentStock <= item.minStock) return 'bg-yellow-100 text-yellow-800'
+  if (item.currentStock <= 10) return 'bg-yellow-100 text-yellow-800'
   return 'bg-green-100 text-green-800'
 }
 
@@ -4199,6 +4278,18 @@ const canSubmitTransaction = computed(() => {
   return transactionForm.value.quantity >= 1 &&
          (transactionForm.value.type !== 'IN' || transactionForm.value.unitCost >= 0)
 })
+
+// Low stock alert methods
+const dismissLowStockAlert = () => {
+  showLowStockAlertDismissed.value = true
+}
+
+const goToLowStockCategory = () => {
+  selectedCategory.value = 'Needs Restock'
+  selectedCategoryId.value = null
+  handleCategoryChange()
+  dismissLowStockAlert()
+}
 </script>
 
 <style scoped>
