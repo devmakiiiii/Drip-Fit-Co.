@@ -1,6 +1,20 @@
 <template>
-  <div class="min-h-screen overflow-y-auto">
-    <!-- Main Application -->
+  <div class="min-h-screen overflow-y-auto relative">
+    <!-- Full Page Loading Overlay -->
+    <div v-if="isItemOperationLoading" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
+      <div class="bg-gray-900/95 backdrop-blur-xl rounded-2xl p-8 border border-white/10 shadow-2xl">
+        <div class="flex flex-col items-center space-y-4">
+          <div class="relative">
+            <div class="w-12 h-12 border-4 border-accent-500/30 border-t-accent-500 rounded-full animate-spin"></div>
+            <div class="absolute inset-0 w-12 h-12 border-4 border-transparent border-t-secondary-500 rounded-full animate-spin" style="animation-direction: reverse; animation-duration: 1.5s;"></div>
+          </div>
+          <div class="text-center">
+            <h3 class="text-xl font-semibold text-white mb-2">Processing...</h3>
+            <p class="text-gray-400">Please wait while we process your request</p>
+          </div>
+        </div>
+      </div>
+    </div>
       <!-- Error Alert -->
       <div v-if="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mx-6 mt-4">
         {{ error }}
@@ -1800,6 +1814,7 @@ import CriticalStockItems from './CriticalStockItems.vue'
 const authToken = ref('')
 const user = ref(null)
 const isLoading = ref(false)
+const isItemOperationLoading = ref(false)
 const error = ref('')
 const success = ref('')
 
@@ -3141,6 +3156,8 @@ const addNewItem = async () => {
   }
 
   try {
+    // Show loading overlay
+    isItemOperationLoading.value = true
     const itemData = await createItem(newItem.value)
 
     // Upload image if selected
@@ -3192,6 +3209,9 @@ const addNewItem = async () => {
     // The error message is already set in createItem function
     // Don't close the modal so user can fix the issue
     console.log('Add item failed, modal will remain open for user to fix issues')
+  } finally {
+    // Hide loading overlay
+    isItemOperationLoading.value = false
   }
 }
 
@@ -3475,6 +3495,9 @@ const openEditModal = (item) => {
 
 const updateItem = async () => {
   try {
+    // Show loading overlay
+    isItemOperationLoading.value = true
+
     console.log('=== UPDATE ITEM START ===')
     console.log('updateItem: selectedItem exists:', !!selectedItem.value)
     console.log('updateItem: selectedItem.id:', selectedItem.value?.id)
@@ -3531,6 +3554,9 @@ const updateItem = async () => {
     })
     alert(error.message || 'Failed to update item')
     console.log('=== UPDATE ITEM END (ERROR) ===')
+  } finally {
+    // Hide loading overlay
+    isItemOperationLoading.value = false
   }
 }
 
@@ -3543,6 +3569,9 @@ const confirmDeleteItem = async () => {
   if (!itemToDelete.value) return
 
   try {
+    // Show loading overlay
+    isItemOperationLoading.value = true
+
     isDeletingItem.value = true
     console.log('=== DELETE ITEM START ===')
     console.log('confirmDeleteItem: Deleting item:', itemToDelete.value.name, 'ID:', itemToDelete.value.id)
@@ -3578,6 +3607,8 @@ const confirmDeleteItem = async () => {
     console.log('=== DELETE ITEM END (ERROR) ===')
   } finally {
     isDeletingItem.value = false
+    // Hide loading overlay
+    isItemOperationLoading.value = false
   }
 }
 
