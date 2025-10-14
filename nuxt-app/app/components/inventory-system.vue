@@ -212,7 +212,7 @@
                  :class="{ 'translate-x-0': showMobileSidebar }">
             <nav class="p-4 md:p-6 space-y-3 h-full overflow-y-auto">
               <button
-                @click="selectedCategory = 'All Items'; handleCategoryChange(); showMobileSidebar = false"
+                @click="selectedCategory = 'All Items'; selectedCategoryId = null; handleCategoryChange(); showMobileSidebar = false"
                 :class="[
                   'w-full text-left px-4 py-3 rounded-xl flex items-center space-x-3 transition-all duration-200 group',
                   selectedCategory === 'All Items'
@@ -232,7 +232,7 @@
               <!-- Special "Needs Restock" category -->
               <button
                 v-if="stats[0].value !== '0'"
-                @click="selectedCategory = 'Needs Restock'; handleCategoryChange(); showMobileSidebar = false"
+                @click="selectedCategory = 'Needs Restock'; selectedCategoryId = null; handleCategoryChange(); showMobileSidebar = false"
                 :class="[
                   'w-full text-left px-4 py-3 rounded-xl flex items-center space-x-3 transition-all duration-200 group border border-red-500/30',
                   selectedCategory === 'Needs Restock'
@@ -252,7 +252,7 @@
               <button
                 v-for="category in categoriesWithLowStock"
                 :key="category.id"
-                @click="selectedCategory = category.name; handleCategoryChange(); showMobileSidebar = false"
+                @click="selectedCategory = category.name; selectedCategoryId = category.id; handleCategoryChange(); showMobileSidebar = false"
                 :class="[
                   'w-full text-left px-4 py-3 rounded-xl flex items-center space-x-3 transition-all duration-200 group',
                   selectedCategory === category.name
@@ -1872,6 +1872,7 @@ const API_BASE = '/api'
 // Reactive data
 const searchQuery = ref('')
 const selectedCategory = ref('All Items')
+const selectedCategoryId = ref(null)
 const sortBy = ref('createdAt')
 const sortOrder = ref('desc')
 const showAddModal = ref(false)
@@ -2150,8 +2151,11 @@ const apiCall = async (endpoint, options = {}) => {
   console.log('Method:', options.method || 'GET')
   console.log('Has authToken:', !!authToken.value)
   console.log('authToken length:', authToken.value?.length || 0)
+  console.log('authToken starts with:', authToken.value?.substring(0, 20) + '...')
   console.log('user:', user.value)
   console.log('isAuthenticated:', isAuthenticated.value)
+  console.log('localStorage authToken exists:', !!localStorage.getItem('authToken'))
+  console.log('localStorage user exists:', !!localStorage.getItem('user'))
 
   const config = {
     headers: {
@@ -2161,7 +2165,15 @@ const apiCall = async (endpoint, options = {}) => {
     ...options
   }
 
-  console.log('Request headers:', config.headers)
+  console.log('Request headers:', {
+    'Content-Type': config.headers['Content-Type'],
+    'Authorization': config.headers.Authorization ? `Bearer ${config.headers.Authorization.substring(7, 27)}...` : 'none'
+  })
+
+  console.log('apiCall: authToken.value exists:', !!authToken.value)
+  console.log('apiCall: authToken.value length:', authToken.value?.length || 0)
+  console.log('apiCall: Authorization header added:', !!config.headers.Authorization)
+  console.log('apiCall: Authorization header starts with:', config.headers.Authorization?.substring(0, 20) + '...')
 
   try {
     const data = await $fetch(`${API_BASE}${endpoint}`, config)
@@ -2177,9 +2189,12 @@ const apiCall = async (endpoint, options = {}) => {
     // If unauthorized, try to refresh token
     if (error?.status === 401 || error?.statusCode === 401) {
       console.log('401 error detected, attempting token refresh...')
+      console.log('Current authToken before refresh:', authToken.value ? 'present' : 'null')
+      console.log('Current user before refresh:', user.value ? 'present' : 'null')
       try {
         await refreshToken()
         console.log('Token refreshed, retrying original request...')
+        console.log('New authToken after refresh:', authToken.value ? 'present' : 'null')
 
         // Retry the original request with new token
         const retryConfig = {
@@ -2194,6 +2209,11 @@ const apiCall = async (endpoint, options = {}) => {
         return retryData
       } catch (refreshError) {
         console.error('Token refresh failed:', refreshError)
+        console.error('Refresh error details:', {
+          message: refreshError?.message,
+          status: refreshError?.status || refreshError?.statusCode,
+          data: refreshError?.data
+        })
         // Clear auth state and redirect to login
         authToken.value = ''
         user.value = null
@@ -2253,12 +2273,15 @@ const initializeAuth = () => {
   if (token) {
     console.log('authToken length:', token.length)
     console.log('authToken starts with:', token.substring(0, 20) + '...')
+    console.log('authToken ends with:', token.substring(token.length - 20) + '...')
   }
 
   if (userData) {
     try {
       const parsedUser = JSON.parse(userData)
       console.log('Parsed user:', parsedUser)
+      console.log('User role:', parsedUser.role)
+      console.log('User isActive:', parsedUser.isActive)
       user.value = parsedUser
     } catch (error) {
       console.error('Failed to parse user data:', error)
@@ -2269,8 +2292,12 @@ const initializeAuth = () => {
   if (token && userData) {
     authToken.value = token
     console.log('Authentication initialized successfully')
+    console.log('Current authToken in memory:', authToken.value ? 'set' : 'null')
+    console.log('Current user in memory:', user.value ? 'set' : 'null')
   } else {
     console.log('Authentication not initialized - missing token or user data')
+    console.log('Missing token:', !token)
+    console.log('Missing userData:', !userData)
   }
 }
 
@@ -2280,14 +2307,27 @@ const handleLogout = async () => {
 }
 
 const confirmLogout = async () => {
+  console.log('=== CONFIRM LOGOUT DEBUG ===')
+  console.log('confirmLogout: Starting logout process')
+  console.log('confirmLogout: authToken before logout:', authToken.value ? 'present' : 'null')
+  console.log('confirmLogout: authToken length:', authToken.value?.length || 0)
+  console.log('confirmLogout: user before logout:', user.value ? 'present' : 'null')
+  console.log('confirmLogout: localStorage authToken exists:', !!localStorage.getItem('authToken'))
+  console.log('confirmLogout: localStorage user exists:', !!localStorage.getItem('user'))
+  console.log('confirmLogout: localStorage refreshToken exists:', !!localStorage.getItem('refreshToken'))
+
   try {
     isLoggingOut.value = true
 
     // Stop automatic token refresh
     stopTokenRefreshTimer()
 
+    console.log('confirmLogout: About to call logout API')
+
     // Call logout API
     await apiCall('/auth/logout', { method: 'POST' })
+
+    console.log('confirmLogout: Logout API call successful')
 
     // Clear local state
     authToken.value = ''
@@ -2296,14 +2336,25 @@ const confirmLogout = async () => {
     localStorage.removeItem('user')
     localStorage.removeItem('refreshToken')
 
+    console.log('confirmLogout: Local state cleared')
+
     // Close modal
     showLogoutModal.value = false
 
     // Emit logout event to parent (app.vue)
     emit('logout')
 
+    console.log('confirmLogout: Logout process completed successfully')
+
   } catch (error) {
-    console.error('Logout failed:', error)
+    console.error('=== CONFIRM LOGOUT ERROR ===')
+    console.error('confirmLogout: Logout failed:', error)
+    console.error('confirmLogout: Error type:', error.constructor.name)
+    console.error('confirmLogout: Error message:', error.message)
+    console.error('confirmLogout: Error status:', error?.status || error?.statusCode)
+    console.error('confirmLogout: Error data:', error?.data)
+    console.error('confirmLogout: authToken after error:', authToken.value ? 'present' : 'null')
+    console.error('confirmLogout: user after error:', user.value ? 'present' : 'null')
     error.value = 'Failed to logout. Please try again.'
 
     // Close modal on error
@@ -2711,6 +2762,13 @@ const fetchStats = async () => {
 }
 
 const fetchLowStockAlerts = async () => {
+  console.log('=== FETCH LOW STOCK ALERTS DEBUG ===')
+  console.log('fetchLowStockAlerts: authToken.value:', authToken.value)
+  console.log('fetchLowStockAlerts: user.value:', user.value)
+  console.log('fetchLowStockAlerts: isAuthenticated.value:', isAuthenticated.value)
+  console.log('fetchLowStockAlerts: localStorage authToken:', localStorage.getItem('authToken'))
+  console.log('fetchLowStockAlerts: localStorage user:', localStorage.getItem('user'))
+
   try {
     const data = await apiCall('/reports/low-stock')
     if (data.success) {
@@ -3224,7 +3282,7 @@ watch(() => selectedCategory.value, () => {
     priceMin: priceRange.value.min || '',
     priceMax: priceRange.value.max || ''
   }
-  fetchItems(1, searchQuery.value, selectedCategory.value, filters)
+  fetchItems(1, searchQuery.value, selectedCategoryId.value, filters)
 })
 
 const resetFilters = () => {
@@ -3518,12 +3576,13 @@ const deleteCategory = async () => {
     // If the deleted category was selected, reset to "All Items"
     if (selectedCategory.value === deletedCategoryName) {
       selectedCategory.value = 'All Items'
+      selectedCategoryId.value = null
       const filters = {
         categoryIds: selectedFilterCategories.value,
         priceMin: priceRange.value.min || '',
         priceMax: priceRange.value.max || ''
       }
-      await fetchItems(1, searchQuery.value, selectedCategory.value, filters)
+      await fetchItems(1, searchQuery.value, selectedCategoryId.value, filters)
     }
 
     // Clear success message after 3 seconds
@@ -3810,7 +3869,7 @@ const handleCategoryChange = async () => {
       filters.stockStatus = 'low-stock'
       await fetchItems(1, searchQuery.value, 'All Items', filters)
     } else {
-      await fetchItems(1, searchQuery.value, selectedCategory.value, filters)
+      await fetchItems(1, searchQuery.value, selectedCategoryId.value, filters)
     }
   } catch (error) {
     console.error('Category filter failed:', error)
@@ -3824,7 +3883,7 @@ const handlePageChange = async (page) => {
       priceMin: priceRange.value.min || '',
       priceMax: priceRange.value.max || ''
     }
-    await fetchItems(page, searchQuery.value, selectedCategory.value, filters)
+    await fetchItems(page, searchQuery.value, selectedCategoryId.value, filters)
   } catch (error) {
     console.error('Page change failed:', error)
   }
@@ -3837,7 +3896,7 @@ const handleSortChange = async () => {
       priceMin: priceRange.value.min || '',
       priceMax: priceRange.value.max || ''
     }
-    await fetchItems(1, searchQuery.value, selectedCategory.value, filters)
+    await fetchItems(1, searchQuery.value, selectedCategoryId.value, filters)
   } catch (error) {
     console.error('Sort change failed:', error)
   }
