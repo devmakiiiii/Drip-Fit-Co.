@@ -2208,6 +2208,37 @@ const apiCall = async (endpoint, options = {}) => {
   }
 }
 
+// Automatic token refresh interval (every 14 minutes to stay ahead of 15-minute expiration)
+let tokenRefreshInterval = null
+
+const startTokenRefreshTimer = () => {
+  // Clear any existing timer
+  if (tokenRefreshInterval) {
+    clearInterval(tokenRefreshInterval)
+  }
+
+  // Refresh token every 14 minutes (840 seconds)
+  tokenRefreshInterval = setInterval(async () => {
+    if (authToken.value && user.value) {
+      console.log('=== AUTOMATIC TOKEN REFRESH ===')
+      try {
+        await refreshToken()
+        console.log('Automatic token refresh successful')
+      } catch (error) {
+        console.error('Automatic token refresh failed:', error)
+        // Timer will be cleared by logout logic
+      }
+    }
+  }, 14 * 60 * 1000) // 14 minutes
+}
+
+const stopTokenRefreshTimer = () => {
+  if (tokenRefreshInterval) {
+    clearInterval(tokenRefreshInterval)
+    tokenRefreshInterval = null
+  }
+}
+
 // Initialize authentication from localStorage
 const initializeAuth = () => {
   console.log('=== INITIALIZE AUTH DEBUG ===')
@@ -2251,6 +2282,9 @@ const handleLogout = async () => {
 const confirmLogout = async () => {
   try {
     isLoggingOut.value = true
+
+    // Stop automatic token refresh
+    stopTokenRefreshTimer()
 
     // Call logout API
     await apiCall('/auth/logout', { method: 'POST' })
@@ -2337,14 +2371,25 @@ const refreshToken = async () => {
       throw new Error('Invalid refresh response')
     }
 
+    // Update both access token and refresh token if provided
     authToken.value = data.data.accessToken
     localStorage.setItem('authToken', authToken.value)
-    console.log('Token refreshed successfully')
 
+    if (data.data.refreshToken) {
+      localStorage.setItem('refreshToken', data.data.refreshToken)
+      console.log('Refresh token also updated')
+    }
+
+    console.log('Token refreshed successfully')
     return data
   } catch (error) {
     console.error('Refresh token error:', error)
-    await logout()
+    // Clear auth state and redirect to login on refresh failure
+    authToken.value = ''
+    user.value = null
+    localStorage.removeItem('authToken')
+    localStorage.removeItem('user')
+    localStorage.removeItem('refreshToken')
     throw error
   }
 }
@@ -3039,6 +3084,12 @@ const initializeData = async () => {
 // Lifecycle
 onMounted(async () => {
   await initializeAuth()
+
+  // Start automatic token refresh timer if authenticated
+  if (authToken.value && user.value) {
+    startTokenRefreshTimer()
+  }
+
   await initializeData()
 
   // Add click outside handler for dropdown
@@ -3053,6 +3104,7 @@ onMounted(async () => {
   document.addEventListener('click', handleClickOutside)
   onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside)
+    stopTokenRefreshTimer()
   })
 })
 
