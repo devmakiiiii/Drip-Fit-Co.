@@ -114,18 +114,25 @@ export default defineEventHandler(async (event) => {
 
     console.log('Cloudinary configured:', isCloudinaryConfigured)
     console.log('Running in serverless environment:', isServerless)
-    console.log('Cloudinary env vars:', {
+    console.log('Cloudinary env vars presence:', {
       CLOUD_NAME: !!process.env.CLOUDINARY_CLOUD_NAME,
       API_KEY: !!process.env.CLOUDINARY_API_KEY,
       API_SECRET: !!process.env.CLOUDINARY_API_SECRET
     })
-    console.log('Environment variables check:', {
+    console.log('Cloudinary env vars values (masked):', {
+      CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME ? '[SET]' : '[NOT SET]',
+      API_KEY: process.env.CLOUDINARY_API_KEY ? '[SET]' : '[NOT SET]',
+      API_SECRET: process.env.CLOUDINARY_API_SECRET ? '[SET]' : '[NOT SET]'
+    })
+    console.log('Serverless detection variables:', {
       VERCEL: process.env.VERCEL,
       VERCEL_ENV: process.env.VERCEL_ENV,
       NETLIFY: process.env.NETLIFY,
       AWS_LAMBDA_FUNCTION_NAME: process.env.AWS_LAMBDA_FUNCTION_NAME,
       LAMBDA_TASK_ROOT: process.env.LAMBDA_TASK_ROOT
     })
+    console.log('isServerless evaluation:', isServerless)
+    console.log('isCloudinaryConfigured evaluation:', isCloudinaryConfigured)
 
     // In serverless environments, only Cloudinary is supported
     if (isServerless && !isCloudinaryConfigured) {
