@@ -3147,6 +3147,13 @@ const addNewItem = async () => {
     if (selectedImageFile.value) {
       try {
         await uploadImage(itemData.id)
+        // Refresh the items list to show the new image
+        const filters = {
+          categoryIds: selectedFilterCategories.value,
+          priceMin: priceRange.value.min || '',
+          priceMax: priceRange.value.max || ''
+        }
+        await fetchItems(currentPage.value, searchQuery.value, selectedCategory.value, filters)
         success.value = 'Item and image uploaded successfully!'
       } catch (imageError) {
         console.error('Image upload failed:', imageError)
@@ -3493,6 +3500,13 @@ const updateItem = async () => {
     if (selectedImageFile.value) {
       try {
         await uploadImage(selectedItem.value.id)
+        // Refresh the items list to show the updated image
+        const filters = {
+          categoryIds: selectedFilterCategories.value,
+          priceMin: priceRange.value.min || '',
+          priceMax: priceRange.value.max || ''
+        }
+        await fetchItems(currentPage.value, searchQuery.value, selectedCategory.value, filters)
         success.value = 'Item and image updated successfully!'
       } catch (imageError) {
         console.error('Image upload failed:', imageError)
