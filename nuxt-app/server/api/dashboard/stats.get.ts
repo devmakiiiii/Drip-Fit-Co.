@@ -86,6 +86,23 @@ export default defineEventHandler(async (event) => {
     // Get total inventory value - sum of (currentStock * sellingPrice) for active items
     let totalInventoryValue = 0
     try {
+      // First, let's get individual item details for debugging
+      const activeItems = await prisma.item.findMany({
+        where: { isActive: true },
+        select: {
+          id: true,
+          name: true,
+          currentStock: true,
+          sellingPrice: true
+        }
+      })
+
+      console.log('=== INVENTORY VALUE DEBUG ===')
+      console.log('Active items count:', activeItems.length)
+      activeItems.forEach(item => {
+        const itemValue = item.currentStock * item.sellingPrice
+        console.log(`${item.name}: stock=${item.currentStock}, price=$${item.sellingPrice}, value=$${itemValue}`)
+      })
 
       const inventoryValueResult = await prisma.$queryRaw<{ totalValue: number }[]>`
         SELECT SUM(currentStock * sellingPrice) as totalValue
@@ -94,7 +111,10 @@ export default defineEventHandler(async (event) => {
       `
 
       totalInventoryValue = Number(inventoryValueResult[0]?.totalValue || 0)
+      console.log('Total inventory value calculated:', totalInventoryValue)
+      console.log('=== INVENTORY VALUE DEBUG END ===')
     } catch (sqlError) {
+      console.error('Inventory value calculation error:', sqlError)
       // Don't throw error, use fallback value
       totalInventoryValue = 0
     }

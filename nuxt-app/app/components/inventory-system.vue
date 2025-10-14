@@ -55,7 +55,7 @@
               <Search class="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" aria-hidden="true" />
               <input
                 v-model="searchQuery"
-                @keyup.enter="handleSearch"
+                @input="debouncedSearch"
                 type="text"
                 placeholder="Search inventory..."
                 class="input-modern pl-14 pr-4 py-3 w-full md:w-80 focus:ring-accent-400 focus-ring"
@@ -228,22 +228,53 @@
                   {{ totalItems }}
                 </span>
               </button>
+
+              <!-- Special "Needs Restock" category -->
               <button
-                v-for="category in categories"
+                v-if="stats[0].value !== '0'"
+                @click="selectedCategory = 'Needs Restock'; handleCategoryChange(); showMobileSidebar = false"
+                :class="[
+                  'w-full text-left px-4 py-3 rounded-xl flex items-center space-x-3 transition-all duration-200 group border border-red-500/30',
+                  selectedCategory === 'Needs Restock'
+                    ? 'bg-gradient-to-r from-red-600/20 to-red-600/20 text-red-300'
+                    : 'text-red-300 hover:bg-red-500/10 hover:text-red-200'
+                ]"
+                :aria-pressed="selectedCategory === 'Needs Restock'"
+                aria-label="Show items needing restock"
+              >
+                <AlertTriangle class="w-5 h-5 group-hover:scale-110 transition-transform duration-200 text-red-400" aria-hidden="true" />
+                <span class="font-medium">Needs Restock</span>
+                <span class="ml-auto text-sm bg-red-500/20 text-red-300 px-3 py-1 rounded-full border border-red-500/30">
+                  {{ stats[0].value }}
+                </span>
+              </button>
+
+              <button
+                v-for="category in categoriesWithLowStock"
                 :key="category.id"
                 @click="selectedCategory = category.name; handleCategoryChange(); showMobileSidebar = false"
                 :class="[
                   'w-full text-left px-4 py-3 rounded-xl flex items-center space-x-3 transition-all duration-200 group',
                   selectedCategory === category.name
                     ? 'bg-gradient-to-r from-accent-600/20 to-secondary-600/20 text-accent-300 border border-accent-500/30'
-                    : 'text-gray-300 hover:bg-white/5 hover:text-white'
+                    : category.hasLowStock
+                      ? 'text-amber-300 hover:bg-amber-500/10 hover:text-amber-200 border border-amber-500/20'
+                      : 'text-gray-300 hover:bg-white/5 hover:text-white'
                 ]"
               >
                 <Package class="w-5 h-5 group-hover:scale-110 transition-transform duration-200" />
                 <span class="font-medium">{{ category.name }}</span>
-                <span class="ml-auto text-sm bg-white/10 text-gray-300 px-3 py-1 rounded-full border border-white/10">
-                  {{ category._count?.items || 0 }}
-                </span>
+                <div class="ml-auto flex items-center space-x-2">
+                  <AlertTriangle v-if="category.hasLowStock" class="w-4 h-4 text-amber-400" />
+                  <span :class="[
+                    'text-sm px-3 py-1 rounded-full border',
+                    category.hasLowStock
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                      : 'bg-white/10 text-gray-300 border-white/10'
+                  ]">
+                    {{ category._count?.items || 0 }}
+                  </span>
+                </div>
               </button>
             </nav>
           </aside>
@@ -281,7 +312,7 @@
           <!-- Content -->
           <div v-else>
             <!-- Stats Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4 md:gap-6 mb-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-12">
               <div
                 v-for="stat in stats"
                 :key="stat.title"
@@ -297,12 +328,23 @@
                 <div class="relative z-10 flex items-center justify-between">
                   <div class="flex-1">
                     <p class="text-sm font-medium text-gray-300 mb-2">{{ stat.title }}</p>
-                    <p class="text-3xl font-bold text-white mb-1 tracking-tight">{{ stat.value }}</p>
+                    <div class="flex items-center space-x-2 mb-1">
+                      <p class="text-3xl font-bold text-white tracking-tight">{{ stat.value }}</p>
+                      <span :class="[
+                        'text-sm font-medium px-2 py-1 rounded-full',
+                        stat.change.startsWith('+') ? 'bg-green-500/20 text-green-400' :
+                        stat.change.startsWith('-') ? 'bg-red-500/20 text-red-400' :
+                        'bg-gray-500/20 text-gray-400'
+                      ]">
+                        {{ stat.change }}
+                      </span>
+                    </div>
                   </div>
                   <div class="relative">
                     <div :class="[
                       'w-14 h-14 rounded-2xl flex items-center justify-center relative overflow-hidden',
-                      stat.bgColor
+                      stat.bgColor,
+                      stat.urgent ? 'ring-2 ring-red-500/50 animate-pulse' : ''
                     ]">
                       <!-- Icon glow effect -->
                       <div class="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent rounded-2xl"></div>
@@ -1878,37 +1920,23 @@ const transactionForm = ref({
 })
 const selectedTransactionItemId = ref('')
 
-// Categories
+// Categories with low stock detection
 const categories = ref([])
+const categoriesWithLowStock = ref([])
 
-// Stats
+// Stats - Focused on 4 key actionable metrics
 const stats = ref([
   {
-    title: 'Total Items',
-    value: '0',
-    change: '0%',
-    icon: Package,
-    bgColor: 'bg-gradient-to-br from-blue-500/20 to-blue-600/30',
-    iconColor: 'text-blue-400'
-  },
-  {
-    title: 'Low Stock',
+    title: 'Items Needing Restock',
     value: '0',
     change: '0%',
     icon: AlertTriangle,
-    bgColor: 'bg-gradient-to-br from-amber-500/20 to-orange-600/30',
-    iconColor: 'text-amber-400'
+    bgColor: 'bg-gradient-to-br from-red-500/20 to-red-600/30',
+    iconColor: 'text-red-400',
+    urgent: true
   },
   {
-    title: 'Categories',
-    value: '0',
-    change: '0%',
-    icon: Users,
-    bgColor: 'bg-gradient-to-br from-emerald-500/20 to-green-600/30',
-    iconColor: 'text-emerald-400'
-  },
-  {
-    title: 'Total Value',
+    title: 'Inventory Value',
     value: '$0',
     change: '0%',
     icon: TrendingUp,
@@ -1916,7 +1944,7 @@ const stats = ref([
     iconColor: 'text-accent-400'
   },
   {
-    title: 'Total Sales',
+    title: "This Month's Activity",
     value: '0',
     change: '0%',
     icon: TrendingUp,
@@ -1924,12 +1952,12 @@ const stats = ref([
     iconColor: 'text-green-400'
   },
   {
-    title: 'Recent Sales',
-    value: '0',
+    title: 'Stock Health',
+    value: '0%',
     change: '0%',
-    icon: TrendingUp,
-    bgColor: 'bg-gradient-to-br from-cyan-500/20 to-blue-600/30',
-    iconColor: 'text-cyan-400'
+    icon: Package,
+    bgColor: 'bg-gradient-to-br from-blue-500/20 to-blue-600/30',
+    iconColor: 'text-blue-400'
   }
 ])
 
@@ -2322,16 +2350,62 @@ const refreshToken = async () => {
 }
 
 // Data fetching functions
- const fetchCategories = async () => {
-   try {
-     const data = await apiCall('/categories')
-     categories.value = data.data
-     return data.data
-   } catch (error) {
-     error.value = 'Failed to load categories'
-     throw error
-   }
- }
+const fetchCategories = async () => {
+  try {
+    const data = await apiCall('/categories')
+    categories.value = data.data
+
+    // Detect categories with low stock items
+    await detectCategoriesWithLowStock()
+
+    return data.data
+  } catch (error) {
+    error.value = 'Failed to load categories'
+    throw error
+  }
+}
+
+// Detect categories that have low stock items
+const detectCategoriesWithLowStock = async () => {
+  try {
+    const lowStockItems = await apiCall('/reports/low-stock')
+    const lowStockItemIds = new Set(lowStockItems.data.alerts.map(alert => alert.itemId))
+
+    // Get all items to map them to categories
+    const allItemsResponse = await apiCall('/items?limit=1000') // Get all items
+    const allItems = allItemsResponse.data.items || []
+
+    // Create a map of category IDs to their items
+    const categoryItemsMap = new Map()
+    allItems.forEach(item => {
+      if (!categoryItemsMap.has(item.categoryId)) {
+        categoryItemsMap.set(item.categoryId, [])
+      }
+      categoryItemsMap.get(item.categoryId).push(item)
+    })
+
+    // Mark categories that have low stock items
+    categoriesWithLowStock.value = categories.value.map(category => {
+      const categoryItems = categoryItemsMap.get(category.id) || []
+      const hasLowStock = categoryItems.some(item => lowStockItemIds.has(item.id))
+
+      return {
+        ...category,
+        items: categoryItems, // Include items for reference
+        hasLowStock
+      }
+    })
+
+    console.log('Categories with low stock detected:', categoriesWithLowStock.value.filter(c => c.hasLowStock))
+  } catch (error) {
+    console.error('Failed to detect categories with low stock:', error)
+    // Fallback: just copy categories without low stock detection
+    categoriesWithLowStock.value = categories.value.map(category => ({
+      ...category,
+      hasLowStock: false
+    }))
+  }
+}
 
  // SKU validation function
  const existingSKUs = ref(new Set())
@@ -2551,21 +2625,25 @@ const fetchStats = async () => {
     // Store current stats for reset operations
     currentStatsRef.value = { ...currentStats }
 
-    // Calculate percentage changes
-    stats.value[0].change = calculatePercentageChange(currentStats.totalItems, previousStats.value.totalItems)
-    stats.value[1].change = calculatePercentageChange(currentStats.lowStockItems, previousStats.value.lowStockItems)
-    stats.value[2].change = calculatePercentageChange(currentStats.totalCategories, previousStats.value.totalCategories)
-    stats.value[3].change = calculatePercentageChange(currentStats.totalInventoryValue, previousStats.value.totalInventoryValue)
-    stats.value[4].change = calculatePercentageChange(currentStats.totalTransactions, previousStats.value.totalTransactions)
-    stats.value[5].change = calculatePercentageChange(currentStats.recentTransactions, previousStats.value.recentTransactions)
+    // Calculate percentage changes for new metrics
+    stats.value[0].change = calculatePercentageChange(currentStats.lowStockItems, previousStats.value.lowStockItems)
+    stats.value[1].change = calculatePercentageChange(currentStats.totalInventoryValue, previousStats.value.totalInventoryValue)
+    stats.value[2].change = calculatePercentageChange(currentStats.recentTransactions, previousStats.value.recentTransactions)
 
-    // Update current values
-    stats.value[0].value = currentStats.totalItems.toString()
-    stats.value[1].value = currentStats.lowStockItems.toString()
-    stats.value[2].value = currentStats.totalCategories.toString()
-    stats.value[3].value = currentStats.totalInventoryValue ? `$${currentStats.totalInventoryValue.toLocaleString()}` : '$0'
-    stats.value[4].value = currentStats.totalTransactions.toString()
-    stats.value[5].value = currentStats.recentTransactions.toString()
+    // Calculate stock health percentage (in stock items / total active items)
+    const stockHealthPercentage = currentStats.totalItems > 0
+      ? Math.round(((currentStats.totalItems - currentStats.lowStockItems) / currentStats.totalItems) * 100)
+      : 0
+    const previousStockHealth = previousStats.value.totalItems > 0
+      ? Math.round(((previousStats.value.totalItems - previousStats.value.lowStockItems) / previousStats.value.totalItems) * 100)
+      : 0
+    stats.value[3].change = calculatePercentageChange(stockHealthPercentage, previousStockHealth)
+
+    // Update current values for new metrics
+    stats.value[0].value = currentStats.lowStockItems.toString()
+    stats.value[1].value = currentStats.totalInventoryValue ? `$${currentStats.totalInventoryValue.toLocaleString()}` : '$0'
+    stats.value[2].value = currentStats.recentTransactions.toString()
+    stats.value[3].value = `${stockHealthPercentage}%`
 
     // Save current stats for next calculation
     saveCurrentStats(currentStats)
@@ -2736,6 +2814,9 @@ const deleteItemAPI = async (id) => {
       fetchCategories(),
       fetchLowStockAlerts()
     ])
+
+    // Update low stock detection for categories
+    await detectCategoriesWithLowStock()
 
     // Clear previous stats to establish fresh baseline for percentage calculations
     clearPreviousStats()
@@ -3084,6 +3165,16 @@ const applyFilters = () => {
   fetchItems(1, searchQuery.value, selectedCategory.value, filters)
 }
 
+// Watch for category changes and apply filters
+watch(() => selectedCategory.value, () => {
+  const filters = {
+    categoryIds: selectedFilterCategories.value,
+    priceMin: priceRange.value.min || '',
+    priceMax: priceRange.value.max || ''
+  }
+  fetchItems(1, searchQuery.value, selectedCategory.value, filters)
+})
+
 const resetFilters = () => {
   tempSelectedCategories.value = []
   tempStockStatus.value = ''
@@ -3101,7 +3192,7 @@ const removeFilter = (filterKey) => {
     priceRange.value = { min: '', max: '' }
     tempPriceRange.value = { min: '', max: '' }
   }
-  handleSearch()
+  applyFilters()
 }
 
 const clearAllFilters = () => {
@@ -3111,7 +3202,7 @@ const clearAllFilters = () => {
   tempSelectedCategories.value = []
   tempStockStatus.value = ''
   tempPriceRange.value = { min: '', max: '' }
-  handleSearch()
+  applyFilters()
 }
 
 // Methods
@@ -3295,6 +3386,9 @@ const updateCategory = async () => {
     await fetchStats()
     await fetchLowStockAlerts()
 
+    // Update low stock detection for categories
+    await detectCategoriesWithLowStock()
+
     console.log('Category updated successfully')
   } catch (error) {
     console.error('Failed to update category:', error)
@@ -3362,6 +3456,9 @@ const deleteCategory = async () => {
     await fetchCategories()
     await fetchStats()
     await fetchLowStockAlerts()
+
+    // Update low stock detection for categories
+    await detectCategoriesWithLowStock()
 
     // Clear previous stats to establish fresh baseline for percentage calculations
     clearPreviousStats()
@@ -3636,6 +3733,17 @@ const handleSearch = async () => {
   }
 }
 
+// Debounced search to avoid too many API calls
+let searchTimeout = null
+const debouncedSearch = () => {
+  if (searchTimeout) {
+    clearTimeout(searchTimeout)
+  }
+  searchTimeout = setTimeout(() => {
+    handleSearch()
+  }, 300) // 300ms delay
+}
+
 const handleCategoryChange = async () => {
   try {
     const filters = {
@@ -3643,7 +3751,15 @@ const handleCategoryChange = async () => {
       priceMin: priceRange.value.min || '',
       priceMax: priceRange.value.max || ''
     }
-    await fetchItems(1, searchQuery.value, selectedCategory.value, filters)
+
+    // Special handling for "Needs Restock" category
+    if (selectedCategory.value === 'Needs Restock') {
+      // Apply low stock filter
+      filters.stockStatus = 'low-stock'
+      await fetchItems(1, searchQuery.value, 'All Items', filters)
+    } else {
+      await fetchItems(1, searchQuery.value, selectedCategory.value, filters)
+    }
   } catch (error) {
     console.error('Category filter failed:', error)
   }
@@ -3828,6 +3944,9 @@ const recordTransaction = async () => {
       })
       await fetchStats()
       await fetchLowStockAlerts()
+  
+      // Update low stock detection for categories
+      await detectCategoriesWithLowStock()
 
       // Clear success message after 3 seconds
       setTimeout(() => {

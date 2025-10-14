@@ -46,7 +46,7 @@ export default defineEventHandler(async (event) => {
       if (categoryIdArray.length > 0) {
         where.categoryId = { in: categoryIdArray }
       }
-    } else if (categoryId) {
+    } else if (categoryId && categoryId !== 'All Items') {
       where.categoryId = categoryId
     }
 
