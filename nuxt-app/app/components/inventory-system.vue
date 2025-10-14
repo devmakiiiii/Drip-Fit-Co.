@@ -542,19 +542,6 @@
                     <p class="text-xs text-gray-500 mt-1">Hold Ctrl/Cmd to select multiple</p>
                   </div>
 
-                  <!-- Stock Status Filter -->
-                  <div>
-                    <label class="block text-sm font-medium text-gray-300 mb-2">Stock Status</label>
-                    <select
-                      v-model="tempStockStatus"
-                      class="input-modern w-full focus:ring-accent-400"
-                    >
-                      <option value="">All Status</option>
-                      <option value="in-stock">In Stock</option>
-                      <option value="low-stock">Low Stock</option>
-                      <option value="out-of-stock">Out of Stock</option>
-                    </select>
-                  </div>
 
                   <!-- Price Range Filter -->
                   <div>
@@ -595,7 +582,7 @@
               <div class="p-6 border-b border-white/10">
                 <div class="flex items-center justify-between">
                   <h2 class="text-xl font-bold text-white">
-                    {{ isLoading ? 'Loading Inventory...' : (selectedCategory === 'All Items' ? `Inventory Items (${totalItemsInSystem})` : `${selectedCategory} (${totalItems})`) }}
+                    {{ isLoading ? 'Loading Inventory...' : (selectedCategory === 'All Items' ? `Inventory Items (${totalItemsInSystem})` : selectedCategory === 'Needs Restock' ? `Low Stock Items (${filteredItems.length})` : `${selectedCategory} (${totalItems})`) }}
                   </h2>
                   <div class="flex items-center space-x-4">
                     <select
@@ -666,7 +653,7 @@
               </div>
 
               <!-- Pagination -->
-              <div v-if="totalPages > 1" class="p-4 md:p-6 border-t border-gray-700">
+              <div v-if="totalPages > 1 && selectedCategory !== 'Needs Restock'" class="p-4 md:p-6 border-t border-gray-700">
                 <div class="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0">
                   <div class="text-sm text-gray-300 text-center md:text-left">
                     Showing {{ ((currentPage - 1) * itemsPerPage) + 1 }} to {{ Math.min(currentPage * itemsPerPage, totalItems) }} of {{ totalItemsInSystem }} items
@@ -1944,13 +1931,11 @@ const showAnalytics = ref(false) // collapsible analytics section
 
 // Filter panel data
 const selectedFilterCategories = ref([])
-const selectedStockStatus = ref('')
 const priceRange = ref({ min: '', max: '' })
 const showFilterPanel = ref(false)
 
 // Temporary filter values for the panel
 const tempSelectedCategories = ref([])
-const tempStockStatus = ref('')
 const tempPriceRange = ref({ min: '', max: '' })
 const showEditModal = ref(false)
 const showAddCategoryModal = ref(false)
@@ -3256,12 +3241,9 @@ const totalItemsInSystem = computed(() => currentStatsRef.value.totalItems || 0)
 const filteredItems = computed(() => {
   let filtered = items.value
 
-  // Only apply stock status filter client-side (other filters are handled server-side)
-  if (selectedStockStatus.value) {
-    filtered = filtered.filter(item => {
-      const status = getStockStatus(item).toLowerCase().replace(' ', '-')
-      return status === selectedStockStatus.value
-    })
+  // Filter for low stock items when "Needs Restock" category is selected
+  if (selectedCategory.value === 'Needs Restock') {
+    filtered = filtered.filter(item => item.currentStock <= 10)
   }
 
   return filtered
@@ -3307,19 +3289,6 @@ const activeFilters = computed(() => {
     })
   }
 
-  // Stock status filter
-  if (selectedStockStatus.value) {
-    const statusLabels = {
-      'in-stock': 'In Stock',
-      'low-stock': 'Low Stock',
-      'out-of-stock': 'Out of Stock'
-    }
-    filters.push({
-      key: 'stockStatus',
-      label: 'Stock Status',
-      value: statusLabels[selectedStockStatus.value] || selectedStockStatus.value
-    })
-  }
 
   // Price range filter
   if (priceRange.value.min !== '' || priceRange.value.max !== '') {
@@ -3347,7 +3316,6 @@ const unitOptions = computed(() => [
 // Filter methods
 const applyFilters = () => {
   selectedFilterCategories.value = [...tempSelectedCategories.value]
-  selectedStockStatus.value = tempStockStatus.value
   priceRange.value = { ...tempPriceRange.value }
 
   // Build filter object for server-side filtering
@@ -3381,11 +3349,8 @@ watch(() => selectedCategory.value, () => {
   let categoryId = selectedCategoryId.value
   if (selectedCategory.value === 'Needs Restock') {
     // Apply low stock filter
-    selectedStockStatus.value = 'low-stock'
+    filters.stockStatus = 'low-stock'
     categoryId = null // Search across all items for low stock
-  } else {
-    // Reset stock status filter when selecting other categories
-    selectedStockStatus.value = ''
   }
 
   fetchItems(1, searchQuery.value, categoryId, filters)
@@ -3393,7 +3358,6 @@ watch(() => selectedCategory.value, () => {
 
 const resetFilters = () => {
   tempSelectedCategories.value = []
-  tempStockStatus.value = ''
   tempPriceRange.value = { min: '', max: '' }
 }
 
@@ -3401,9 +3365,6 @@ const removeFilter = (filterKey) => {
   if (filterKey === 'categories') {
     selectedFilterCategories.value = []
     tempSelectedCategories.value = []
-  } else if (filterKey === 'stockStatus') {
-    selectedStockStatus.value = ''
-    tempStockStatus.value = ''
   } else if (filterKey === 'priceRange') {
     priceRange.value = { min: '', max: '' }
     tempPriceRange.value = { min: '', max: '' }
@@ -3423,20 +3384,13 @@ const removeFilter = (filterKey) => {
     return
   }
 
-  // If removing stock status filter and not in "Needs Restock" category, reset it
-  if (filterKey === 'stockStatus' && selectedCategory.value !== 'Needs Restock') {
-    selectedStockStatus.value = ''
-  }
-
   applyFilters()
 }
 
 const clearAllFilters = () => {
   selectedFilterCategories.value = []
-  selectedStockStatus.value = ''
   priceRange.value = { min: '', max: '' }
   tempSelectedCategories.value = []
-  tempStockStatus.value = ''
   tempPriceRange.value = { min: '', max: '' }
 
   // Special handling for "Needs Restock" category
@@ -3451,11 +3405,6 @@ const clearAllFilters = () => {
     }
     fetchItems(1, searchQuery.value, null, filters)
     return
-  }
-
-  // If clearing all filters and not in "Needs Restock" category, reset stock status
-  if (selectedCategory.value !== 'Needs Restock') {
-    selectedStockStatus.value = ''
   }
 
   applyFilters()
@@ -4039,11 +3988,8 @@ const handleCategoryChange = async () => {
     // Special handling for "Needs Restock" category
     if (selectedCategory.value === 'Needs Restock') {
       // Apply low stock filter
-      selectedStockStatus.value = 'low-stock'
       await fetchItems(1, searchQuery.value, null, filters) // Search across all items for low stock
     } else {
-      // Reset stock status filter when selecting other categories
-      selectedStockStatus.value = ''
       await fetchItems(1, searchQuery.value, selectedCategoryId.value, filters)
     }
   } catch (error) {
