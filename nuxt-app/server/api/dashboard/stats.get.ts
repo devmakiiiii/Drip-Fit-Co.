@@ -56,7 +56,7 @@ export default defineEventHandler(async (event) => {
       const inStockResult = await prisma.$queryRaw<{ count: number }[]>`
         SELECT COUNT(*) as count
         FROM items
-        WHERE currentStock > minStock AND isActive = 1
+        WHERE currentStock > minStock AND isActive = true
       `
       inStockItems = Number(inStockResult[0]?.count || 0)
 
@@ -64,7 +64,7 @@ export default defineEventHandler(async (event) => {
       const lowStockResult = await prisma.$queryRaw<{ count: number }[]>`
         SELECT COUNT(*) as count
         FROM items
-        WHERE currentStock <= minStock AND currentStock > 0 AND isActive = 1
+        WHERE currentStock <= minStock AND currentStock > 0 AND isActive = true
       `
       lowStockItems = Number(lowStockResult[0]?.count || 0)
 
@@ -72,7 +72,7 @@ export default defineEventHandler(async (event) => {
       const outOfStockResult = await prisma.$queryRaw<{ count: number }[]>`
         SELECT COUNT(*) as count
         FROM items
-        WHERE currentStock = 0 AND isActive = 1
+        WHERE currentStock = 0 AND isActive = true
       `
       outOfStockItems = Number(outOfStockResult[0]?.count || 0)
 
@@ -86,7 +86,16 @@ export default defineEventHandler(async (event) => {
     // Get total inventory value - sum of (currentStock * sellingPrice) for active items
     let totalInventoryValue = 0
     try {
-      // First, let's get individual item details for debugging
+      // Calculate inventory value using Prisma aggregation instead of raw SQL
+      const inventoryValueResult = await prisma.item.aggregate({
+        where: { isActive: true },
+        _sum: {
+          currentStock: true,
+          sellingPrice: true
+        }
+      })
+
+      // Since we can't directly multiply in aggregate, let's calculate it manually
       const activeItems = await prisma.item.findMany({
         where: { isActive: true },
         select: {
@@ -101,16 +110,10 @@ export default defineEventHandler(async (event) => {
       console.log('Active items count:', activeItems.length)
       activeItems.forEach(item => {
         const itemValue = item.currentStock * item.sellingPrice
+        totalInventoryValue += itemValue
         console.log(`${item.name}: stock=${item.currentStock}, price=$${item.sellingPrice}, value=$${itemValue}`)
       })
 
-      const inventoryValueResult = await prisma.$queryRaw<{ totalValue: number }[]>`
-        SELECT SUM(currentStock * sellingPrice) as totalValue
-        FROM items
-        WHERE isActive = 1
-      `
-
-      totalInventoryValue = Number(inventoryValueResult[0]?.totalValue || 0)
       console.log('Total inventory value calculated:', totalInventoryValue)
       console.log('=== INVENTORY VALUE DEBUG END ===')
     } catch (sqlError) {
@@ -181,7 +184,7 @@ export default defineEventHandler(async (event) => {
           currentStock: item.currentStock,
           unitCost: item.unitCost,
           sellingPrice: item.sellingPrice,
-          totalValue: item.currentStock * item.unitCost,
+          totalValue: item.currentStock * item.sellingPrice,
           categoryName: item.category.name
         }))
       }

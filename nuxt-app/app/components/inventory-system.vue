@@ -224,8 +224,11 @@
               >
                 <Package class="w-5 h-5 group-hover:scale-110 transition-transform duration-200" aria-hidden="true" />
                 <span class="font-medium">All Items</span>
-                <span class="ml-auto text-sm bg-white/10 text-gray-300 px-3 py-1 rounded-full border border-white/10" aria-label="{{ totalItems }} items">
+                <span v-if="!isLoading" class="ml-auto text-sm bg-white/10 text-gray-300 px-3 py-1 rounded-full border border-white/10" aria-label="{{ totalItems }} items">
                   {{ totalItems }}
+                </span>
+                <span v-else class="ml-auto text-sm bg-white/10 text-gray-300 px-3 py-1 rounded-full border border-white/10">
+                  ...
                 </span>
               </button>
 
@@ -536,7 +539,9 @@
             <div class="card-glass rounded-2xl overflow-hidden">
               <div class="p-6 border-b border-white/10">
                 <div class="flex items-center justify-between">
-                  <h2 class="text-xl font-bold text-white">Inventory Items</h2>
+                  <h2 class="text-xl font-bold text-white">
+                    {{ isLoading ? 'Loading Inventory...' : (selectedCategory === 'All Items' ? 'Inventory Items' : selectedCategory) }}
+                  </h2>
                   <div class="flex items-center space-x-4">
                     <select
                       v-model="sortBy"
@@ -2605,10 +2610,9 @@ const fetchItems = async (page = 1, search = '', categoryId = null, filters = {}
     if (filters.categoryIds && filters.categoryIds.length > 0) {
       // Multiple categories selected
       params.append('categoryIds', filters.categoryIds.join(','))
-    } else if (categoryId && categoryId !== 'All Items') {
-      // Single category from sidebar
-      const category = categories.value.find(c => c.name === categoryId)
-      if (category) params.append('categoryId', category.id)
+    } else if (categoryId) {
+      // Single category from sidebar - categoryId is already the ID
+      params.append('categoryId', categoryId)
     }
 
     // Add advanced filters
@@ -2940,7 +2944,16 @@ const deleteItemAPI = async (id) => {
         priceMin: priceRange.value.min || '',
         priceMax: priceRange.value.max || ''
       }
-      await fetchItems(newPage, searchQuery.value, selectedCategory.value, filters)
+
+      // Special handling for "Needs Restock" category
+      let categoryId = selectedCategoryId.value
+      if (selectedCategory.value === 'Needs Restock') {
+        // Apply low stock filter
+        filters.stockStatus = 'low-stock'
+        categoryId = null // Search across all items for low stock
+      }
+
+      await fetchItems(newPage, searchQuery.value, categoryId, filters)
     } else {
       // Otherwise, refresh the current page
       console.log('deleteItemAPI: Refreshing current page:', currentPage.value)
@@ -2949,7 +2962,16 @@ const deleteItemAPI = async (id) => {
         priceMin: priceRange.value.min || '',
         priceMax: priceRange.value.max || ''
       }
-      await fetchItems(currentPage.value, searchQuery.value, selectedCategory.value, filters)
+
+      // Special handling for "Needs Restock" category
+      let categoryId = selectedCategoryId.value
+      if (selectedCategory.value === 'Needs Restock') {
+        // Apply low stock filter
+        filters.stockStatus = 'low-stock'
+        categoryId = null // Search across all items for low stock
+      }
+
+      await fetchItems(currentPage.value, searchQuery.value, categoryId, filters)
     }
 
     console.log('deleteItemAPI: Items refreshed successfully')
@@ -3109,7 +3131,7 @@ const initializeData = async () => {
   try {
     await Promise.all([
       fetchCategories(),
-      fetchItems(1, '', 'All Items', {}),
+      fetchItems(1, '', null, {}),
       fetchStats(),
       fetchLowStockAlerts()
     ])
@@ -3271,8 +3293,16 @@ const applyFilters = () => {
     priceMax: priceRange.value.max || ''
   }
 
+  // Special handling for "Needs Restock" category
+  let categoryId = selectedCategoryId.value
+  if (selectedCategory.value === 'Needs Restock') {
+    // Apply low stock filter
+    filters.stockStatus = 'low-stock'
+    categoryId = null // Search across all items for low stock
+  }
+
   // Fetch items with server-side filters
-  fetchItems(1, searchQuery.value, selectedCategory.value, filters)
+  fetchItems(1, searchQuery.value, categoryId, filters)
 }
 
 // Watch for category changes and apply filters
@@ -3282,7 +3312,16 @@ watch(() => selectedCategory.value, () => {
     priceMin: priceRange.value.min || '',
     priceMax: priceRange.value.max || ''
   }
-  fetchItems(1, searchQuery.value, selectedCategoryId.value, filters)
+
+  // Special handling for "Needs Restock" category
+  let categoryId = selectedCategoryId.value
+  if (selectedCategory.value === 'Needs Restock') {
+    // Apply low stock filter
+    filters.stockStatus = 'low-stock'
+    categoryId = null // Search across all items for low stock
+  }
+
+  fetchItems(1, searchQuery.value, categoryId, filters)
 })
 
 const resetFilters = () => {
@@ -3302,6 +3341,21 @@ const removeFilter = (filterKey) => {
     priceRange.value = { min: '', max: '' }
     tempPriceRange.value = { min: '', max: '' }
   }
+
+  // Special handling for "Needs Restock" category
+  let categoryId = selectedCategoryId.value
+  if (selectedCategory.value === 'Needs Restock') {
+    // Apply low stock filter
+    const filters = {
+      categoryIds: selectedFilterCategories.value,
+      priceMin: priceRange.value.min || '',
+      priceMax: priceRange.value.max || '',
+      stockStatus: 'low-stock'
+    }
+    fetchItems(1, searchQuery.value, null, filters)
+    return
+  }
+
   applyFilters()
 }
 
@@ -3312,6 +3366,21 @@ const clearAllFilters = () => {
   tempSelectedCategories.value = []
   tempStockStatus.value = ''
   tempPriceRange.value = { min: '', max: '' }
+
+  // Special handling for "Needs Restock" category
+  let categoryId = selectedCategoryId.value
+  if (selectedCategory.value === 'Needs Restock') {
+    // Apply low stock filter
+    const filters = {
+      categoryIds: selectedFilterCategories.value,
+      priceMin: priceRange.value.min || '',
+      priceMax: priceRange.value.max || '',
+      stockStatus: 'low-stock'
+    }
+    fetchItems(1, searchQuery.value, null, filters)
+    return
+  }
+
   applyFilters()
 }
 
@@ -3377,7 +3446,16 @@ const addNewItem = async () => {
           priceMin: priceRange.value.min || '',
           priceMax: priceRange.value.max || ''
         }
-        await fetchItems(currentPage.value, searchQuery.value, selectedCategory.value, filters)
+   
+        // Special handling for "Needs Restock" category
+        let categoryId = selectedCategoryId.value
+        if (selectedCategory.value === 'Needs Restock') {
+          // Apply low stock filter
+          filters.stockStatus = 'low-stock'
+          categoryId = null // Search across all items for low stock
+        }
+   
+        await fetchItems(currentPage.value, searchQuery.value, categoryId, filters)
         success.value = 'Item and image uploaded successfully!'
       } catch (imageError) {
         console.error('Image upload failed:', imageError)
@@ -3582,7 +3660,7 @@ const deleteCategory = async () => {
         priceMin: priceRange.value.min || '',
         priceMax: priceRange.value.max || ''
       }
-      await fetchItems(1, searchQuery.value, selectedCategoryId.value, filters)
+      await fetchItems(1, searchQuery.value, null, filters)
     }
 
     // Clear success message after 3 seconds
@@ -3743,7 +3821,16 @@ const updateItem = async () => {
           priceMin: priceRange.value.min || '',
           priceMax: priceRange.value.max || ''
         }
-        await fetchItems(currentPage.value, searchQuery.value, selectedCategory.value, filters)
+
+        // Special handling for "Needs Restock" category
+        let categoryId = selectedCategoryId.value
+        if (selectedCategory.value === 'Needs Restock') {
+          // Apply low stock filter
+          filters.stockStatus = 'low-stock'
+          categoryId = null // Search across all items for low stock
+        }
+
+        await fetchItems(currentPage.value, searchQuery.value, categoryId, filters)
         success.value = 'Item and image updated successfully!'
       } catch (imageError) {
         console.error('Image upload failed:', imageError)
@@ -3838,7 +3925,16 @@ const handleSearch = async () => {
       priceMin: priceRange.value.min || '',
       priceMax: priceRange.value.max || ''
     }
-    await fetchItems(1, searchQuery.value, selectedCategory.value, filters)
+
+    // Special handling for "Needs Restock" category
+    let categoryId = selectedCategoryId.value
+    if (selectedCategory.value === 'Needs Restock') {
+      // Apply low stock filter
+      filters.stockStatus = 'low-stock'
+      categoryId = null // Search across all items for low stock
+    }
+
+    await fetchItems(1, searchQuery.value, categoryId, filters)
   } catch (error) {
     console.error('Search failed:', error)
   }
@@ -3867,7 +3963,7 @@ const handleCategoryChange = async () => {
     if (selectedCategory.value === 'Needs Restock') {
       // Apply low stock filter
       filters.stockStatus = 'low-stock'
-      await fetchItems(1, searchQuery.value, 'All Items', filters)
+      await fetchItems(1, searchQuery.value, null, filters) // Search across all items for low stock
     } else {
       await fetchItems(1, searchQuery.value, selectedCategoryId.value, filters)
     }
@@ -3883,7 +3979,16 @@ const handlePageChange = async (page) => {
       priceMin: priceRange.value.min || '',
       priceMax: priceRange.value.max || ''
     }
-    await fetchItems(page, searchQuery.value, selectedCategoryId.value, filters)
+
+    // Special handling for "Needs Restock" category
+    let categoryId = selectedCategoryId.value
+    if (selectedCategory.value === 'Needs Restock') {
+      // Apply low stock filter
+      filters.stockStatus = 'low-stock'
+      categoryId = null // Search across all items for low stock
+    }
+
+    await fetchItems(page, searchQuery.value, categoryId, filters)
   } catch (error) {
     console.error('Page change failed:', error)
   }
@@ -3896,7 +4001,16 @@ const handleSortChange = async () => {
       priceMin: priceRange.value.min || '',
       priceMax: priceRange.value.max || ''
     }
-    await fetchItems(1, searchQuery.value, selectedCategoryId.value, filters)
+
+    // Special handling for "Needs Restock" category
+    let categoryId = selectedCategoryId.value
+    if (selectedCategory.value === 'Needs Restock') {
+      // Apply low stock filter
+      filters.stockStatus = 'low-stock'
+      categoryId = null // Search across all items for low stock
+    }
+
+    await fetchItems(1, searchQuery.value, categoryId, filters)
   } catch (error) {
     console.error('Sort change failed:', error)
   }
@@ -4047,15 +4161,25 @@ const recordTransaction = async () => {
       success.value = `Stock ${transactionForm.value.type.toLowerCase()} transaction recorded successfully`
       closeTransactionModal()
 
-      // Refresh data
-      await fetchItems(currentPage.value, searchQuery.value, selectedCategory.value, {
+      // Refresh data with proper category handling
+      const filters = {
         categoryIds: selectedFilterCategories.value,
         priceMin: priceRange.value.min || '',
         priceMax: priceRange.value.max || ''
-      })
+      }
+
+      // Special handling for "Needs Restock" category
+      let categoryId = selectedCategoryId.value
+      if (selectedCategory.value === 'Needs Restock') {
+        // Apply low stock filter
+        filters.stockStatus = 'low-stock'
+        categoryId = null // Search across all items for low stock
+      }
+
+      await fetchItems(currentPage.value, searchQuery.value, categoryId, filters)
       await fetchStats()
       await fetchLowStockAlerts()
-  
+
       // Update low stock detection for categories
       await detectCategoriesWithLowStock()
 

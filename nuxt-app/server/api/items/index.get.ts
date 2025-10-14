@@ -34,9 +34,9 @@ export default defineEventHandler(async (event) => {
 
     if (search) {
       where.OR = [
-        { name: { contains: search } },
-        { sku: { contains: search } },
-        { description: { contains: search } }
+        { name: { contains: search, mode: 'insensitive' } },
+        { sku: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } }
       ]
     }
 
@@ -46,7 +46,7 @@ export default defineEventHandler(async (event) => {
       if (categoryIdArray.length > 0) {
         where.categoryId = { in: categoryIdArray }
       }
-    } else if (categoryId && categoryId !== 'All Items') {
+    } else if (categoryId) {
       where.categoryId = categoryId
     }
 
