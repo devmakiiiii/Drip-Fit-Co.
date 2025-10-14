@@ -40,6 +40,7 @@ export const verifyAccessToken = (token: string): JWTPayload | null => {
     const decoded = jwt.verify(token, JWT_SECRET) as JWTPayload
     return decoded
   } catch (error) {
+    console.log('[DEBUG] verifyAccessToken: JWT verification failed:', error instanceof Error ? error.message : String(error))
     return null
   }
 }
