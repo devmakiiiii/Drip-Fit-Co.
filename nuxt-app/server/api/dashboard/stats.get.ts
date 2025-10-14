@@ -83,12 +83,12 @@ export default defineEventHandler(async (event) => {
       outOfStockItems = 0
     }
 
-    // Get total inventory value - sum of (currentStock * unitCost) for active items
+    // Get total inventory value - sum of (currentStock * sellingPrice) for active items
     let totalInventoryValue = 0
     try {
 
       const inventoryValueResult = await prisma.$queryRaw<{ totalValue: number }[]>`
-        SELECT SUM(currentStock * unitCost) as totalValue
+        SELECT SUM(currentStock * sellingPrice) as totalValue
         FROM items
         WHERE isActive = 1
       `

@@ -38,8 +38,12 @@ export default defineEventHandler(async (event) => {
     }
 
     // Check if item has outbound transaction history (OUT, ADJUSTMENT, TRANSFER)
-    const hasOutboundTransactions = existingItem.inventoryTransactions.some(tx => ['OUT', 'ADJUSTMENT', 'TRANSFER'].includes(tx.type))
-    console.log(`[DELETE ITEM] Item ID: ${id}, Total transactions: ${existingItem.inventoryTransactions.length}, Has outbound: ${hasOutboundTransactions}`)
+    const outboundTypes = ['OUT', 'ADJUSTMENT', 'TRANSFER']
+    const hasOutboundTransactions = existingItem.inventoryTransactions.some(tx => outboundTypes.includes(tx.type))
+    console.log(`[DELETE ITEM] Item ID: ${id}, Total transactions: ${existingItem.inventoryTransactions.length}`)
+    console.log(`[DELETE ITEM] Transaction details:`, existingItem.inventoryTransactions.map(tx => ({ id: tx.id, type: tx.type })))
+    console.log(`[DELETE ITEM] Outbound types checked: ${outboundTypes.join(', ')}`)
+    console.log(`[DELETE ITEM] Has outbound: ${hasOutboundTransactions}`)
     if (hasOutboundTransactions) {
       console.log(`[DELETE ITEM] Cannot delete item ${id} due to outbound transaction history`)
       throw new AppError('Cannot delete item with outbound transaction history', 409)
