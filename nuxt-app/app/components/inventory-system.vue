@@ -119,7 +119,7 @@
               />
             </div>
             <!-- Management Dropdown -->
-            <div class="relative">
+            <div v-if="canManageItems || canManageCategories" class="relative">
               <button
                 @click="toggleManagementDropdown"
                 class="btn-secondary flex items-center space-x-1 md:space-x-2 px-3 md:px-4 py-2 text-sm md:text-base"
